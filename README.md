@@ -1,1 +1,1 @@
-# aliiance-sms
+# alliance-sms
