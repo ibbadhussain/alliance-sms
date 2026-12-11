@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alliance School Management</title>
+<link rel="icon" href="logo.png">
 <style>
 :root{--navy:#13264a;--navy2:#1c3768;--red:#b01c36;--bg:#f2f4f8;--card:#fff;--tx:#18212f;--mu:#667286;--bd:#dce1ea;--ok:#1d7a4d}
 *{box-sizing:border-box}
@@ -58,6 +59,28 @@ tr.left td{color:var(--mu);background:#fafafa}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 .toast{position:fixed;bottom:18px;right:18px;background:var(--navy);color:#fff;padding:10px 16px;border-left:4px solid var(--red);z-index:20}
+
+.login form img.lg{display:block;width:150px;margin:0 auto 12px}
+.login h1,.login p{text-align:center}
+.brand{display:flex;gap:10px;align-items:center;font-size:15px}
+.badge{background:#fff;border-radius:8px;padding:4px;flex:none}.badge img{width:44px;display:block}
+.brand small{font-size:11px}
+.hero{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:20px 24px;border-bottom:4px solid var(--red);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.hero h2{color:#fff}.hero span{opacity:.8;font-size:14px}.qa{display:flex;gap:8px}
+.hero .btn.alt{background:transparent;color:#fff;border-color:#ffffff66}
+.stat{display:flex;align-items:center;gap:14px}
+.ic{font-style:normal;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#e6ebf5;flex:none}
+.stat.r .ic{background:#f8e3e7}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{border:1px dashed var(--bd);padding:14px;text-align:center;color:var(--mu);background:#fafbfd}
+.tile b{display:block;color:var(--navy);margin:4px 0}
+.tile em{font-size:11px;color:var(--red);font-style:normal}
+tbody tr:hover td{background:#f4f7fc}
+.lgs{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:14px}
+.lgs img{height:96px;width:auto}
+.brand{flex-direction:column;align-items:stretch}
+.badge2{background:#fff;border-radius:8px;padding:8px 6px;display:flex;justify-content:space-around;align-items:center;gap:6px}
+.badge2 img{height:64px;width:auto;display:block}
 @media(max-width:760px){.app{flex-direction:column}.side{width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 0}.brand{border:0;padding:0 14px 0}.nav{display:flex;margin:0;flex:1 1 100%;order:3;overflow-x:auto}.nav button{white-space:nowrap;border-left:0;border-bottom:3px solid transparent}.nav button.on{border-bottom-color:var(--red)}.main{padding:16px 12px}.g2{grid-template-columns:1fr}}
 @media print{.side,.top .btn,.tabs{display:none}}
 </style>
@@ -65,7 +88,7 @@ tr.left td{color:var(--mu);background:#fafafa}
 <body>
 
 <div class="login" id="login">
-  <form id="lf">
+  <form id="lf"><div class="lgs"><img alt="Alliance Pre Schools" src="logo-pre.png"><img alt="Alliance Group of Schools" src="logo.png"></div>
     <h1>Alliance Group of Schools</h1>
     <p>Sign in to the school management system</p>
     <label for="em">Email</label><input id="em" type="email" required autocomplete="username">
@@ -77,7 +100,7 @@ tr.left td{color:var(--mu);background:#fafafa}
 
 <div class="app hide" id="app">
   <aside class="side">
-    <div class="brand">Alliance Group of Schools<small>Welcome, Alliance School</small></div>
+    <div class="brand"><div class="badge2"><img alt="Alliance Pre Schools" src="logo-pre.png"><img alt="Alliance Group of Schools" src="logo.png"></div><span>Alliance Group of Schools<small>School Management System</small></span></div>
     <nav class="nav" id="nav"></nav>
     <button class="btn alt out" data-a="logout">Sign out</button>
   </aside>
@@ -132,9 +155,9 @@ const order=c=>{const i=S.classes.indexOf(c);return i<0?99:i};
 const active=()=>S.students.filter(s=>s.status!=="left");
 
 function render(){
-  $("#nav").innerHTML=[["dash","Dashboard"],["students","Students"],["settings","Settings"]]
+  $("#nav").innerHTML=[["dash","🏠 Dashboard"],["students","👨‍🎓 Students"],["settings","⚙️ Settings"]]
     .map(([k,n])=>`<button data-a="nav" data-id="${k}" class="${S.view===k?"on":""}">${n}</button>`).join("")
-    +["Fees","Expenses","Staff & Salaries"].map(n=>`<button class="soon" disabled>${n} (soon)</button>`).join("");
+    +["💰 Fees","🧾 Expenses","👩‍🏫 Staff & Salaries"].map(n=>`<button class="soon" disabled>${n} (soon)</button>`).join("");
   $("#main").innerHTML=({dash:vDash,students:vStudents,settings:vSettings})[S.view]();
 }
 
@@ -142,16 +165,22 @@ function vDash(){
   const a=active(),m=today().slice(0,7),neu=a.filter(s=>(s.admDate||"").startsWith(m)).length;
   const left=S.students.length-a.length;
   const cnt=c=>a.filter(s=>s.class===c).length,mx=Math.max(1,...S.classes.map(cnt));
-  return `<div class="top"><h2>Dashboard</h2></div>
+  const h=new Date().getHours(),g=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+  const d=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  return `<div class="hero"><div><h2>${g}, Alliance School</h2><span>${d}</span></div>
+    <div class="qa"><button class="btn" data-a="add">+ New admission</button><button class="btn alt" data-a="nav" data-id="students">View students</button></div></div>
   <div class="stats">
-    <div class="stat"><b>${a.length}</b><span>Active students</span></div>
-    <div class="stat r"><b>${neu}</b><span>New admissions this month</span></div>
-    <div class="stat"><b>${left}</b><span>Left school</span></div>
-    <div class="stat"><b>${S.classes.length}</b><span>Classes</span></div>
+    <div class="stat"><i class="ic">👨‍🎓</i><div><b>${a.length}</b><span>Active students</span></div></div>
+    <div class="stat r"><i class="ic">🆕</i><div><b>${neu}</b><span>New admissions this month</span></div></div>
+    <div class="stat"><i class="ic">👋</i><div><b>${left}</b><span>Left school</span></div></div>
+    <div class="stat r"><i class="ic">🏫</i><div><b>${S.classes.length}</b><span>Classes</span></div></div>
   </div>
   <div class="card"><h3>Students per class</h3>
   ${S.classes.map(c=>`<div class="bar"><span>${esc(c)}</span><div><i style="width:${cnt(c)/mx*100}%"></i></div><b>${cnt(c)}</b></div>`).join("")}
-  </div>`;
+  </div>
+  <div class="card"><h3>Coming next</h3><div class="tiles">
+  ${[["💰","Fees & vouchers"],["🧾","Expenses"],["👩‍🏫","Staff & salaries"],["📝","Exams & results"]].map(([i,n])=>`<div class="tile">${i}<b>${n}</b><em>Coming soon</em></div>`).join("")}
+  </div></div>`;
 }
 
 function vStudents(){
