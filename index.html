@@ -128,6 +128,21 @@ background:linear-gradient(180deg,#fbfcff,#f3f6fc);font-size:20px}
 .nav{display:flex;flex-direction:row;margin:0;flex:1 1 100%;order:3;overflow-x:auto}.nav button{white-space:nowrap;width:auto}
 .main{padding:16px 12px}.g2,.g3{grid-template-columns:1fr}.hero{padding:18px}}
 
+/* Temporary theme checker: Theme 2 Emerald Teal Fresh */
+body[data-theme="2"]{--navy:#075e4a;--navy2:#0a8a66;--deep:#053f33;--red:#0a8a66;--red2:#077457;--bg:#edf7f2;--bd:#d7e9df}
+body[data-theme="2"] .btn{box-shadow:0 8px 18px rgba(10,138,102,.28)}
+body[data-theme="2"] .btn.danger,body[data-theme="2"] .tag.l,body[data-theme="2"] .err{color:#c81e3a}
+body[data-theme="2"] .ic{background:#dcf2e7}
+body[data-theme="2"] .stat.r .ic{background:#d9f2ef}
+/* Temporary theme checker: Theme 3 Royal Purple Gold */
+body[data-theme="3"]{--navy:#3b1a78;--navy2:#7c3aed;--deep:#24104d;--red:#7c3aed;--red2:#5b2ea6;--bg:#f3effc;--bd:#e0d6f5}
+body[data-theme="3"] .btn{box-shadow:0 8px 18px rgba(124,58,237,.30)}
+body[data-theme="3"] .btn.danger,body[data-theme="3"] .tag.l,body[data-theme="3"] .err{color:#c81e3a}
+body[data-theme="3"] .ic{background:#e9e1fb}
+body[data-theme="3"] .stat.r .ic{background:#fdeeda}
+.theme-pick{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.theme-pick button{flex:1;min-width:200px}
+
 /* ===== Fee voucher printing: siblings combined, school + student copies ===== */
 @page{size:A4 portrait;margin:8mm}
 @media print{
@@ -217,6 +232,11 @@ const thisMonth=()=>new Date().toISOString().slice(0,7);
 const S={classes:DEF_CLASSES,sections:[],students:[],vouchers:[],feeMonths:{},feeDefaults:{...DEF_FEES},
   feesLoaded:false,view:"dash",cls:"All",q:"",showLeft:false,feeMonth:thisMonth(),feeCls:"All",feeQ:""};
 const $=s=>document.querySelector(s);
+/* Temporary theme checker (remove once Ibbad finalises a theme) */
+const THEME_NAMES={"1":"Theme 1: Navy Crimson Premium","2":"Theme 2: Emerald Teal Fresh","3":"Theme 3: Royal Purple Gold"};
+function applyTheme(n){document.body.dataset.theme=THEME_NAMES[n]?n:"1";
+  try{localStorage.setItem("allianceTheme",document.body.dataset.theme);}catch(e){}}
+try{applyTheme(localStorage.getItem("allianceTheme")||"1");}catch(e){applyTheme("1");}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)};
@@ -413,7 +433,13 @@ function vFees(){
 function vSettings(){
   const f=S.feeDefaults;
   const feeInput=(id,label,v)=>`<div><label>${label}</label><input type="number" min="0" id="${id}" value="${esc(v)}"></div>`;
+  const curTheme=document.body.dataset.theme||"1";
   return `<div class="top"><h2>Settings</h2></div>
+  <div class="card" style="max-width:760px"><h3>🎨 Theme check karein</h3>
+    <p style="color:var(--mu);font-size:13px;margin-top:0">Teenon themes aik aik karke laga kar check karein. Jo theme final pasand aaye woh bata dein, phir usi ko pakka kar dunga. Theme badalne se data par koi asar nahi hota.</p>
+    <div class="theme-pick">
+      ${Object.entries(THEME_NAMES).map(([n,name])=>`<button class="btn ${n===curTheme?"":"alt"}" data-a="theme" data-id="${n}">${n===curTheme?"✓ ":""}${name}</button>`).join("")}
+    </div></div>
   <div class="card" style="max-width:560px"><h3>Fee defaults for new admissions</h3>
     <p style="color:var(--mu);font-size:13px;margin-top:0">Ye amounts naye student ke form mein khud aa jayenge. Kisi student ki fee alag ho to us ke form mein badal sakte hain; purane students par is ka asar nahi hoga.</p>
     <div class="g2">
@@ -703,7 +729,9 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;
   const a=b.dataset.a,id=b.dataset.id;
   try{
-    if(a==="nav"){S.view=id;render()}
+    if(a==="theme"){applyTheme(id);render();
+      toast(THEME_NAMES[id]+" lag gayi hai. Dashboard, Students aur Fees mein bhi check kar lein.")}
+    else if(a==="nav"){S.view=id;render()}
     else if(a==="cls"){S.cls=id;render()}
     else if(a==="feecls"){S.feeCls=id;render()}
     else if(a==="logout")signOut(auth);
