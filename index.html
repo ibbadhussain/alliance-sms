@@ -542,18 +542,22 @@ const active=()=>S.students.filter(s=>s.status!=="left");
 
 /* ---- fee helpers ---- */
 function feeOf(s){
-  const f={monthly:num(s.monthlyFee,S.feeDefaults.monthly),monthlyPaid:s.monthlyPaid===true};
+  const f={monthly:num(s.monthlyFee,S.feeDefaults.monthly),
+    monthlyPaid:s.monthlyPaidMonth?s.monthlyPaidMonth===thisMonth():s.monthlyPaid===true};
   for(const[key,,amtF,paidF]of CHARGES)f[key]={amt:num(s[amtF],S.feeDefaults[key]),paid:s[paidF]===true};
   return f;
 }
-const balance=v=>num(v.total)-num(v.paidAmount);
-const vStatus=v=>balance(v)<=0?"Paid":num(v.paidAmount)>0?"Partial":"Unpaid";
+const balance=v=>v.carriedTo?0:num(v.total)-num(v.paidAmount);
+const vStatus=v=>v.carriedTo?"Carried forward":balance(v)<=0?"Paid":num(v.paidAmount)>0?"Partial":"Unpaid";
 /* a one-time charge already billed on an earlier unpaid voucher must not be billed again */
 function alreadyBilled(studentDocId,key,month){
-  return S.vouchers.some(v=>v.studentDocId===studentDocId&&v.month!==month&&balance(v)>0&&num(v.items?.[key])>0);
+  return S.vouchers.some(v=>v.studentDocId===studentDocId&&v.month!==month&&(balance(v)>0||v.carriedTo)&&num(v.items?.[key])>0);
 }
 function voucherItems(s,month){
-  const f=feeOf(s),items={monthly:f.monthlyPaid?0:f.monthly};
+  const f=feeOf(s);
+  const monthlyPaidFor=s.monthlyPaidMonth?s.monthlyPaidMonth===month
+    :(s.monthlyPaid===true&&month===thisMonth());
+  const items={monthly:monthlyPaidFor?0:f.monthly};
   for(const[key]of CHARGES){
     const skip=f[key].paid||alreadyBilled(s.id,key,month)||(key==="stationery"&&!PRE_CLASSES.includes(s.class));
     items[key]=skip?0:f[key].amt;
@@ -561,6 +565,14 @@ function voucherItems(s,month){
   return items;
 }
 const itemsTotal=items=>Object.values(items).reduce((a,n)=>a+num(n),0);
+/* unpaid balance from earlier months carries into the next voucher (Dec unpaid -> Jan voucher) */
+function previousBalance(studentDocId,month){
+  const olds=S.vouchers.filter(v=>v.studentDocId===studentDocId&&v.month<month&&balance(v)>0)
+    .sort((a,b)=>a.month.localeCompare(b.month));
+  return {vouchers:olds,total:olds.reduce((a,v)=>a+balance(v),0),
+    months:olds.map(v=>({month:v.month,amount:balance(v)}))};
+}
+const previewFor=(s,month)=>itemsTotal(voucherItems(s,month))+previousBalance(s.id,month).total;
 function unpaidOneTime(s){
   const f=feeOf(s);
   return CHARGES.filter(([key])=>!f[key].paid&&!(key==="stationery"&&!PRE_CLASSES.includes(s.class))).length;
@@ -638,9 +650,12 @@ function vDash(){
   const left=S.students.length-a.length;
   const cnt=c=>a.filter(s=>s.class===c).length,mx=Math.max(1,...S.classes.map(cnt));
   const mv=S.vouchers.filter(v=>v.month===m);
-  const billed=mv.reduce((x,v)=>x+num(v.total),0),collected=mv.reduce((x,v)=>x+num(v.paidAmount),0);
-  const pending=billed-collected,balCount=mv.filter(v=>balance(v)>0).length;
-  const pct=billed>0?Math.round(collected/billed*100):0;
+  const notGenDash=a.filter(s=>!mv.some(v=>v.studentDocId===s.id));
+  const previewDash=notGenDash.reduce((x,s)=>x+previewFor(s,m),0);
+  const billed=mv.reduce((x,v)=>x+num(v.total),0)+previewDash,collected=mv.reduce((x,v)=>x+num(v.paidAmount),0);
+  const pending=mv.reduce((x,v)=>x+balance(v),0)+previewDash,balCount=mv.filter(v=>balance(v)>0).length
+    +notGenDash.filter(s=>previewFor(s,m)>0).length;
+  const pct=(collected+pending)>0?Math.round(collected/(collected+pending)*100):0;
   const hr=new Date().getHours(),g=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
   const recent=[...a].sort((x,y)=>String(y.admDate||"").localeCompare(String(x.admDate||""))||(x.name||"").localeCompare(y.name||"")).slice(0,5);
   return `<section class="welcome"><div><h2>${g}, Alliance School 👋</h2></div>
@@ -654,7 +669,7 @@ function vDash(){
       <b data-count="${neu}">${neu}</b><span>New admissions</span><small>New students this month</small></div>
     <div class="kpi"><div class="krow"><i class="ic">💰</i><span class="kchip">${S.feesLoaded?pct+"% collected":"…"}</span></div>
       <b ${S.feesLoaded?`data-count="${collected}" data-rs="1"`:""}>${S.feesLoaded?rs(collected):"…"}</b><span>Fees collected</span>
-      <small>${S.feesLoaded?"Total billed "+rs(billed):"Loading fees…"}</small></div>
+      <small>${S.feesLoaded?"Total fees "+rs(billed):"Loading fees…"}</small></div>
     <div class="kpi r"><div class="krow"><i class="ic">🧾</i><span class="kchip">${balCount} balance</span></div>
       <b ${S.feesLoaded?`data-count="${pending}" data-rs="1"`:""}>${S.feesLoaded?rs(pending):"…"}</b><span>Fees pending</span>
       <small>${balCount} voucher(s) still have a balance</small></div>
@@ -668,7 +683,7 @@ function vDash(){
       <div class="ring-wrap">
         <div class="ring" style="--p:${pct}"><div class="ring-in"><div><b>${S.feesLoaded?pct+"%":"…"}</b><span>COLLECTED</span></div></div></div>
         <div class="legend">
-          <div><span>Total billed</span><b>${S.feesLoaded?rs(billed):"…"}</b></div>
+          <div><span>Total fees</span><b>${S.feesLoaded?rs(billed):"…"}</b></div>
           <div><span>Collected</span><b>${S.feesLoaded?rs(collected):"…"}</b></div>
           <div><span>Pending</span><b>${S.feesLoaded?rs(pending):"…"}</b></div>
           <div><span>Vouchers with balance</span><b>${balCount}</b></div>
@@ -760,11 +775,15 @@ const monthVouchers=()=>feeRows().map(r=>r.v).filter(Boolean);
 function vFees(){
   if(!S.feesLoaded)return `<div class="panel" style="text-align:center;padding:48px 16px"><div class="spin"></div><b style="color:var(--navy)">Loading fees…</b></div>`;
   const list=feeRows(),all=S.vouchers.filter(v=>v.month===S.feeMonth);
-  const billed=all.reduce((x,v)=>x+num(v.total),0),collected=all.reduce((x,v)=>x+num(v.paidAmount),0);
-  const pendingCount=all.filter(v=>balance(v)>0).length;
-  const notGen=active().filter(s=>!all.some(v=>v.studentDocId===s.id)).length;
+  const notGenStudents=active().filter(s=>!all.some(v=>v.studentDocId===s.id));
+  const previewTotal=notGenStudents.reduce((x,s)=>x+previewFor(s,S.feeMonth),0);
+  const billed=all.reduce((x,v)=>x+num(v.total),0)+previewTotal,collected=all.reduce((x,v)=>x+num(v.paidAmount),0);
+  const pendingCount=all.filter(v=>balance(v)>0).length
+    +notGenStudents.filter(s=>previewFor(s,S.feeMonth)>0).length;
+  const notGen=notGenStudents.length;
   const due=S.feeMonths[S.feeMonth]?.dueDate||"";
-  const pct=billed>0?Math.round(collected/billed*100):0;
+  const pendingAmt=all.reduce((x,v)=>x+balance(v),0)+previewTotal;
+  const pct=(collected+pendingAmt)>0?Math.round(collected/(collected+pendingAmt)*100):0;
   return `<div class="toolbar"><div class="controls">
     <div><label>Month</label><input type="month" id="fmonth" value="${esc(S.feeMonth)}"></div>
     <div><label>Due date for ${esc(monthLabel(S.feeMonth))}</label><input type="date" id="fdue" value="${esc(due)}"></div>
@@ -777,25 +796,25 @@ function vFees(){
   <p style="color:var(--mu);font-size:13px;margin:12px 0 0">As soon as a student is added, their name appears in the list below. Set the due date and click "Generate vouchers", or click "Generate voucher" beside any single student. A voucher that already exists for this month will not be created again. <b>Siblings print on one combined voucher</b> (all children and their total fees on a single voucher), while the list below keeps every child separate so you can check whose fee has been received and whose has not.${notGen?` <b>${notGen} student voucher(s) have not been generated yet.</b>`:""}</p></div>
   <div class="kpis">
     <div class="kpi"><div class="krow"><i class="ic">🧾</i><span class="kchip">${esc(monthLabel(S.feeMonth))}</span></div>
-      <b data-count="${billed}" data-rs="1">${rs(billed)}</b><span>Total billed</span><small>${all.length} voucher(s) generated</small></div>
+      <b data-count="${billed}" data-rs="1">${rs(billed)}</b><span>Total fees</span><small>${all.length} voucher(s) generated · ${notGen} not generated yet</small></div>
     <div class="kpi r"><div class="krow"><i class="ic">💰</i><span class="kchip">${pct}%</span></div>
       <b data-count="${collected}" data-rs="1">${rs(collected)}</b><span>Collected</span><small>Fees received so far</small></div>
     <div class="kpi"><div class="krow"><i class="ic">⏳</i><span class="kchip">${100-pct}% remaining</span></div>
-      <b data-count="${billed-collected}" data-rs="1">${rs(billed-collected)}</b><span>Pending</span><small>Amount still to be collected</small></div>
+      <b data-count="${pendingAmt}" data-rs="1">${rs(pendingAmt)}</b><span>Pending</span><small>Amount still to be collected</small></div>
     <div class="kpi r"><div class="krow"><i class="ic">👨‍🎓</i><span class="kchip">Balance</span></div>
-      <b>${pendingCount} / ${all.length}</b><span>Students with balance</span><small>${notGen} voucher(s) not generated yet</small></div>
+      <b>${pendingCount} / ${all.length+notGen}</b><span>Students with balance</span><small>${notGen} voucher(s) not generated yet</small></div>
   </div>
   <div class="toolbar">
     <div class="toolbar-row">
       <div class="search-wrap"><span>🔎</span><input id="fq" placeholder="Search by name, father, CNIC or student ID" value="${esc(S.feeQ)}"></div>
-      <div class="chips"><span class="chip">💰 ${pct}% collected</span><span class="chip red">⏳ ${rs(billed-collected)} pending</span></div>
+      <div class="chips"><span class="chip">💰 ${pct}% collected</span><span class="chip red">⏳ ${rs(pendingAmt)} pending</span></div>
     </div>
     <div class="fee-progress" style="margin-top:14px"><i style="width:${pct}%"></i></div>
     <div class="tabs">${["All",...S.classes].map(c=>`<button data-a="feecls" data-id="${esc(c)}" class="${S.feeCls===c?"on":""}">${esc(c)}</button>`).join("")}</div>
   </div>
   <div class="tw"><table><thead><tr><th>Student</th><th>Class</th><th>Due Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody>
   ${list.map(r=>{
-    const v=r.v,total=v?num(v.total):itemsTotal(voucherItems(r.s,S.feeMonth)),
+    const v=r.v,total=v?num(v.total):previewFor(r.s,S.feeMonth),
       paid=v?num(v.paidAmount):0,bal=total-paid,st=v?vStatus(v):"Not generated";
     return `<tr>
     <td><div class="stu-cell">${avatar(r.name)}<div><b>${esc(r.name)}</b><small>Student ID ${esc(r.studentId)} · Father: ${esc(r.father)}</small></div></div></td>
@@ -859,7 +878,7 @@ function form(s={}){
   </div><label>Address</label><input name="address" value="${esc(s.address)}">
   ${(()=>{const sibs=siblingsOf(s);return sibs.length?`<div class="feebox"><h3>Siblings in school (same father CNIC)</h3><p>${sibs.map(x=>esc(x.name)+" — "+esc(x.class)+" (Student ID "+esc(x.admNo)+")").join("<br>")}</p></div>`:""})()}
   <div class="feebox"><h3>Fee structure</h3>
-    <p>Charges marked <b>Paid</b> will not appear on the fee voucher; <b>Unpaid</b> charges will be included. Monthly Fee marked Paid applies to the next voucher only, then it returns to Unpaid for the following month. Stationery charges apply only to Play Group, Nursery and Prep.</p>
+    <p>Charges marked <b>Paid</b> will not appear on the fee voucher; <b>Unpaid</b> charges will be included. Monthly Fee marked Paid applies to the current month only; next month it is Unpaid again automatically. Stationery charges apply only to Play Group, Nursery and Prep.</p>
     <div class="g3"><div><label>Monthly Fee</label></div>
       <div><label>Amount (Rs)</label><input type="number" min="0" name="monthlyFee" value="${esc(f.monthly)}"></div>
       <div><label>Status</label><select name="monthlyPaid">
@@ -878,7 +897,8 @@ function form(s={}){
     if(S.students.some(x=>x.admNo===d.admNo&&x.id!==s.id)){toast("This Student ID already exists.");return}
     if(d.fatherCnic&&cnicDigits(d.fatherCnic).length!==13){toast("Father CNIC must be 13 digits.");return}
     d.fatherCnic=formatCnic(d.fatherCnic);
-    d.monthlyFee=num(d.monthlyFee,S.feeDefaults.monthly);d.monthlyPaid=d.monthlyPaid==="paid";
+    d.monthlyFee=num(d.monthlyFee,S.feeDefaults.monthly);
+    d.monthlyPaid=d.monthlyPaid==="paid";d.monthlyPaidMonth=d.monthlyPaid?thisMonth():"";
     for(const[key,,amtF,paidF]of CHARGES){d[amtF]=num(d[amtF],S.feeDefaults[key]);d[paidF]=d[paidF]==="paid"}
     try{
       if(s.id){await updateDoc(doc(db,"students",s.id),d);Object.assign(S.students.find(x=>x.id===s.id),d)}
@@ -978,8 +998,11 @@ function buildVoucher(s,due){
   const id=`${S.feeMonth}_${s.id}`;
   if(S.vouchers.some(v=>v.id===id))return null;
   const items=voucherItems(s,S.feeMonth);
+  const arrears=previousBalance(s.id,S.feeMonth);
+  if(arrears.total>0)items.arrears=arrears.total;
   return {id,studentDocId:s.id,studentId:s.admNo||"",name:s.name||"",father:s.father||"",
     class:s.class||"",fatherCnic:s.fatherCnic||"",month:S.feeMonth,dueDate:due,items,total:itemsTotal(items),
+    arrears:arrears.total,arrearsMonths:arrears.months,
     paidAmount:0,payments:[],createdAt:today()};
 }
 async function generateOne(studentDocId){
@@ -989,8 +1012,14 @@ async function generateOne(studentDocId){
   const v=buildVoucher(s,due);
   if(!v){render();toast("This student already has a voucher for this month.");return}
   const{id,...data}=v;
-  await setDoc(doc(db,"vouchers",id),data);
-  if(s.monthlyPaid){await updateDoc(doc(db,"students",s.id),{monthlyPaid:false});s.monthlyPaid=false}
+  const olds=previousBalance(s.id,S.feeMonth).vouchers;
+  const batch=writeBatch(db);
+  batch.set(doc(db,"vouchers",id),data);
+  olds.forEach(o=>batch.update(doc(db,"vouchers",o.id),{carriedTo:S.feeMonth}));
+  if(s.monthlyPaid)batch.update(doc(db,"students",s.id),{monthlyPaid:false});
+  await batch.commit();
+  olds.forEach(o=>o.carriedTo=S.feeMonth);
+  if(s.monthlyPaid){s.monthlyPaid=false;s.monthlyPaidMonth=s.monthlyPaidMonth||""}
   S.vouchers.push(v);render();toast(`Voucher created for ${s.name}.`);
 }
 async function generateVouchers(){
@@ -1002,11 +1031,14 @@ async function generateVouchers(){
   for(let i=0;i<fresh.length;i+=400){
     const batch=writeBatch(db);
     fresh.slice(i,i+400).forEach(v=>{const{id,...data}=v;batch.set(doc(db,"vouchers",id),data);
+      previousBalance(v.studentDocId,S.feeMonth).vouchers
+        .forEach(o=>batch.update(doc(db,"vouchers",o.id),{carriedTo:S.feeMonth}));
       const stu=students.find(x=>x.id===v.studentDocId);
       if(stu&&stu.monthlyPaid)batch.update(doc(db,"students",stu.id),{monthlyPaid:false})});
     await batch.commit();
   }
-  fresh.forEach(v=>{const stu=students.find(x=>x.id===v.studentDocId);if(stu)stu.monthlyPaid=false});
+  fresh.forEach(v=>{previousBalance(v.studentDocId,S.feeMonth).vouchers.forEach(o=>o.carriedTo=S.feeMonth);
+    const stu=students.find(x=>x.id===v.studentDocId);if(stu)stu.monthlyPaid=false});
   S.vouchers.push(...fresh);render();
   toast(`${fresh.length} voucher(s) generated${skipped?`, ${skipped} already existed`:""}.`);
 }
@@ -1044,7 +1076,11 @@ function familySlip(g,copy){
   const vs=g.vouchers,total=vs.reduce((a,v)=>a+num(v.total),0),
     paid=vs.reduce((a,v)=>a+num(v.paidAmount),0),bal=total-paid;
   const rows=vs.map(v=>{
-    const detail=[["monthly","Monthly Fee"],...CHARGES.map(([k,l])=>[k,l])]
+    const arrearsLabel=(v.arrearsMonths||[]).length
+      ?"Previous Balance ("+v.arrearsMonths.map(a=>monthLabel(a.month)).join(", ")+")"
+      :"Previous Balance";
+    const detail=[["arrears",arrearsLabel],["monthly","Monthly Fee ("+monthLabel(v.month)+")"],
+        ...CHARGES.map(([k,l])=>[k,l])]
       .filter(([k])=>num(v.items?.[k])>0)
       .map(([k,l])=>`${l}: ${rs(v.items[k])}`).join(" · ");
     return `<tr><td><b>${esc(v.name)}</b><br><span class="fdetail">${esc(v.class)} · Student ID ${esc(v.studentId)}</span></td>
@@ -1285,6 +1321,7 @@ async function confirmImport(){
       for(const s of chunk){
         const d={...s};delete d._cnicBad;
         if(d.monthlyPaid==null)d.monthlyPaid=false;
+        d.monthlyPaidMonth=d.monthlyPaid?thisMonth():"";
         for(const f of["registrationPaid","admissionPaid","annualPaid","stationeryPaid"])
           if(d[f]==null)d[f]=mode==="paid"?true:mode==="unpaid"?false:smart[f];
         const ref=doc(collection(db,"students"));refs.push([ref.id,d]);
