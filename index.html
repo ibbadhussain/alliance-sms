@@ -129,31 +129,74 @@ background:linear-gradient(180deg,#fbfcff,#f3f6fc);font-size:20px}
 .main{padding:16px 12px}.g2,.g3{grid-template-columns:1fr}.hero{padding:18px}}
 
 
-/* Light professional animations (selected by Ibbad, 2026-12-17) */
-@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* Attractive animations (selected by Ibbad, 2026-12-17) */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes popIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes toastIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.main.view-anim>*{animation:fadeUp .38s ease both}
-.main.view-anim>*:nth-child(2){animation-delay:.06s}
-.main.view-anim>*:nth-child(3){animation-delay:.12s}
-.main.view-anim>*:nth-child(4){animation-delay:.18s}
-.main.view-anim>*:nth-child(5){animation-delay:.24s}
-.main.view-anim .stat{animation:fadeUp .42s ease both}
-.main.view-anim .stat:nth-child(2){animation-delay:.07s}
-.main.view-anim .stat:nth-child(3){animation-delay:.14s}
-.main.view-anim .stat:nth-child(4){animation-delay:.21s}
-.main.view-anim .stat:nth-child(5){animation-delay:.28s}
-.main.view-anim .stat:nth-child(6){animation-delay:.35s}
-.login form{animation:popIn .45s ease both}
-.modal{animation:fadeIn .2s ease both}
-.modal form{animation:popIn .28s cubic-bezier(.2,.9,.3,1.05) both}
-.toast{animation:toastIn .3s ease both}
-.stat,.card,.tile{transition:transform .18s ease,box-shadow .18s ease}
-.stat:hover,.tile:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+@keyframes popIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translateY(22px) scale(.96)}60%{transform:translateY(-3px) scale(1.01)}to{opacity:1;transform:none}}
+@keyframes iconPop{0%{opacity:0;transform:scale(.4) rotate(-14deg)}60%{transform:scale(1.18) rotate(5deg)}100%{opacity:1;transform:scale(1)}}
+@keyframes barGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes shine{from{transform:translateX(-130%) skewX(-18deg)}to{transform:translateX(240%) skewX(-18deg)}}
+@keyframes floaty{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.main.view-anim>*{animation:fadeUp .5s cubic-bezier(.2,.8,.3,1) both}
+.main.view-anim>*:nth-child(2){animation-delay:.07s}
+.main.view-anim>*:nth-child(3){animation-delay:.14s}
+.main.view-anim>*:nth-child(4){animation-delay:.21s}
+.main.view-anim>*:nth-child(5){animation-delay:.28s}
+.main.view-anim .stat{animation:fadeUp .55s cubic-bezier(.2,.8,.3,1) both}
+.main.view-anim .stat:nth-child(2){animation-delay:.08s}
+.main.view-anim .stat:nth-child(3){animation-delay:.16s}
+.main.view-anim .stat:nth-child(4){animation-delay:.24s}
+.main.view-anim .stat:nth-child(5){animation-delay:.32s}
+.main.view-anim .stat:nth-child(6){animation-delay:.40s}
+.main.view-anim .stat .ic{animation:iconPop .65s cubic-bezier(.2,.9,.3,1.3) both}
+.main.view-anim .stat:nth-child(2) .ic{animation-delay:.16s}
+.main.view-anim .stat:nth-child(3) .ic{animation-delay:.24s}
+.main.view-anim .stat:nth-child(4) .ic{animation-delay:.32s}
+.main.view-anim .stat:nth-child(5) .ic{animation-delay:.40s}
+.main.view-anim .stat:nth-child(6) .ic{animation-delay:.48s}
+.main.view-anim .bar i{transform-origin:left center;animation:barGrow .95s cubic-bezier(.2,.8,.3,1) both}
+.main.view-anim .bar:nth-child(3) i{animation-delay:.08s}
+.main.view-anim .bar:nth-child(4) i{animation-delay:.16s}
+.main.view-anim .bar:nth-child(5) i{animation-delay:.24s}
+.main.view-anim .bar:nth-child(6) i{animation-delay:.32s}
+.main.view-anim .bar:nth-child(7) i{animation-delay:.40s}
+.main.view-anim .bar:nth-child(8) i{animation-delay:.48s}
+.main.view-anim .bar:nth-child(9) i{animation-delay:.56s}
+.main.view-anim .bar:nth-child(10) i{animation-delay:.64s}
+.main.view-anim tbody tr{animation:fadeUp .45s ease both}
+.main.view-anim tbody tr:nth-child(2){animation-delay:.05s}
+.main.view-anim tbody tr:nth-child(3){animation-delay:.10s}
+.main.view-anim tbody tr:nth-child(4){animation-delay:.15s}
+.main.view-anim tbody tr:nth-child(5){animation-delay:.20s}
+.main.view-anim tbody tr:nth-child(6){animation-delay:.25s}
+.main.view-anim tbody tr:nth-child(7){animation-delay:.30s}
+.main.view-anim tbody tr:nth-child(8){animation-delay:.35s}
+.main.view-anim tbody tr:nth-child(9){animation-delay:.40s}
+.main.view-anim tbody tr:nth-child(10){animation-delay:.45s}
+.hero{position:relative;overflow:hidden}
+.main.view-anim .hero::after{content:"";position:absolute;top:0;bottom:0;width:42%;left:0;pointer-events:none;
+background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:shine 1.15s ease .25s both}
+.login form{animation:popIn .55s cubic-bezier(.2,.9,.3,1.15) both}
+.login .logos img{animation:floaty 3.2s ease-in-out infinite alternate}
+.brand .badge{animation:floaty 4s ease-in-out infinite alternate}
+.modal{animation:fadeIn .22s ease both}
+.modal form{animation:popIn .38s cubic-bezier(.2,.9,.3,1.18) both}
+.toast{animation:toastIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+.stat,.card,.tile{transition:transform .2s ease,box-shadow .2s ease}
+.stat:hover,.tile:hover{transform:translateY(-4px) scale(1.015);box-shadow:0 16px 34px rgba(16,41,90,.18)}
 .card:hover{box-shadow:var(--shadow)}
-.nav button{transition:background .15s,color .15s,transform .15s}
-.nav button:hover{transform:translateX(3px)}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:0;pointer-events:none;
+background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);
+transform:translateX(-160%) skewX(-18deg);transition:transform .65s ease}
+.btn:hover{transform:translateY(-2px) scale(1.02)}
+.btn:hover::after{transform:translateX(280%) skewX(-18deg)}
+.btn:active{transform:translateY(0) scale(.98)}
+.tabs button{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.tabs button:hover{transform:translateY(-2px)}
+.nav button{transition:background .15s,color .15s,transform .18s ease}
+.nav button:hover{transform:translateX(5px)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ===== Fee voucher printing: siblings combined, school + student copies ===== */
@@ -323,13 +366,29 @@ function siblingsOf(s){
 }
 
 let lastView=null;
+function animateCounters(root){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  root.querySelectorAll("[data-count]").forEach((el,i)=>{
+    const target=num(el.dataset.count),isRs=el.dataset.rs==="1",dur=900,delay=i*80;
+    const fmt=v=>isRs?rs(Math.round(v)):Math.round(v).toLocaleString("en-PK");
+    el.textContent=fmt(0);
+    setTimeout(()=>{
+      const t0=performance.now();
+      const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+        el.textContent=fmt(target*e);
+        if(p<1&&el.isConnected)requestAnimationFrame(step);else el.textContent=fmt(target)};
+      requestAnimationFrame(step);
+    },delay);
+  });
+}
 function render(){
   $("#nav").innerHTML=[["dash","🏠 Dashboard"],["students","👨‍🎓 Students"],["fees","💰 Fees & Vouchers"],["settings","⚙️ Settings"]]
     .map(([k,n])=>`<button data-a="nav" data-id="${k}" class="${S.view===k?"on":""}">${n}</button>`).join("")
     +["🧾 Expenses","👩‍🏫 Staff & Salaries"].map(n=>`<button class="soon" disabled>${n} (soon)</button>`).join("");
-  const mainEl=$("#main");
-  mainEl.classList.toggle("view-anim",S.view!==lastView);lastView=S.view;
+  const mainEl=$("#main"),changed=S.view!==lastView;
+  mainEl.classList.toggle("view-anim",changed);lastView=S.view;
   mainEl.innerHTML=({dash:vDash,students:vStudents,fees:vFees,settings:vSettings})[S.view]();
+  if(changed)animateCounters(mainEl);
 }
 
 function vDash(){
@@ -343,12 +402,12 @@ function vDash(){
   return `<div class="hero"><div><h2>${g}, Alliance School</h2><span>${d}</span></div>
     <div class="qa"><button class="btn" data-a="add">+ New admission</button><button class="btn alt" data-a="nav" data-id="fees">Fees &amp; vouchers</button></div></div>
   <div class="stats">
-    <div class="stat"><i class="ic">👨‍🎓</i><div><b>${a.length}</b><span>Active students</span></div></div>
-    <div class="stat r"><i class="ic">🆕</i><div><b>${neu}</b><span>New admissions this month</span></div></div>
-    <div class="stat"><i class="ic">💰</i><div><b>${S.feesLoaded?rs(collected):"…"}</b><span>Fees collected (${monthLabel(m)})</span></div></div>
-    <div class="stat r"><i class="ic">🧾</i><div><b>${S.feesLoaded?rs(billed-collected):"…"}</b><span>Fees pending (${monthLabel(m)})</span></div></div>
-    <div class="stat"><i class="ic">👋</i><div><b>${left}</b><span>Left school</span></div></div>
-    <div class="stat r"><i class="ic">🏫</i><div><b>${S.classes.length}</b><span>Classes</span></div></div>
+    <div class="stat"><i class="ic">👨‍🎓</i><div><b data-count="${a.length}">${a.length}</b><span>Active students</span></div></div>
+    <div class="stat r"><i class="ic">🆕</i><div><b data-count="${neu}">${neu}</b><span>New admissions this month</span></div></div>
+    <div class="stat"><i class="ic">💰</i><div><b ${S.feesLoaded?`data-count="${collected}" data-rs="1"`:""}>${S.feesLoaded?rs(collected):"…"}</b><span>Fees collected (${monthLabel(m)})</span></div></div>
+    <div class="stat r"><i class="ic">🧾</i><div><b ${S.feesLoaded?`data-count="${billed-collected}" data-rs="1"`:""}>${S.feesLoaded?rs(billed-collected):"…"}</b><span>Fees pending (${monthLabel(m)})</span></div></div>
+    <div class="stat"><i class="ic">👋</i><div><b data-count="${left}">${left}</b><span>Left school</span></div></div>
+    <div class="stat r"><i class="ic">🏫</i><div><b data-count="${S.classes.length}">${S.classes.length}</b><span>Classes</span></div></div>
   </div>
   <div class="card"><h3>Students per class</h3>
   ${S.classes.map(c=>`<div class="bar"><span>${esc(c)}</span><div><i style="width:${cnt(c)/mx*100}%"></i></div><b>${cnt(c)}</b></div>`).join("")}
@@ -419,9 +478,9 @@ function vFees(){
   </div>
   <p style="color:var(--mu);font-size:13px;margin:12px 0 0">Student add hotay hi us ka naam neeche list mein aa jata hai. Voucher banane ke liye due date set karke "Generate vouchers" dabayein, ya kisi ek student ke saamne "Generate voucher" dabayein. Jis ka voucher is mahine ka pehle se bana hai, us ka dobara nahi banega. <b>Siblings ka print ek hi combined voucher hoga</b> (sab bachon ke naam aur kul fees ek voucher par), lekin neeche list mein har bacha alag rahega taake kis ki fee aayi aur kis ki nahi, ye alag alag check ho sakay.${notGen?` <b>${notGen} student(s) ke voucher abhi generate nahi hue.</b>`:""}</p></div>
   <div class="stats">
-    <div class="stat"><i class="ic">🧾</i><div><b>${rs(billed)}</b><span>Total billed (${esc(monthLabel(S.feeMonth))})</span></div></div>
-    <div class="stat r"><i class="ic">💰</i><div><b>${rs(collected)}</b><span>Collected</span></div></div>
-    <div class="stat"><i class="ic">⏳</i><div><b>${rs(billed-collected)}</b><span>Pending</span></div></div>
+    <div class="stat"><i class="ic">🧾</i><div><b data-count="${billed}" data-rs="1">${rs(billed)}</b><span>Total billed (${esc(monthLabel(S.feeMonth))})</span></div></div>
+    <div class="stat r"><i class="ic">💰</i><div><b data-count="${collected}" data-rs="1">${rs(collected)}</b><span>Collected</span></div></div>
+    <div class="stat"><i class="ic">⏳</i><div><b data-count="${billed-collected}" data-rs="1">${rs(billed-collected)}</b><span>Pending</span></div></div>
     <div class="stat r"><i class="ic">👨‍🎓</i><div><b>${pendingCount} / ${all.length}</b><span>Students with balance</span></div></div>
   </div>
   <div class="tabs">${["All",...S.classes].map(c=>`<button data-a="feecls" data-id="${esc(c)}" class="${S.feeCls===c?"on":""}">${esc(c)}</button>`).join("")}</div>
