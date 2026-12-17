@@ -336,11 +336,45 @@ body{background:linear-gradient(180deg,#e7edf7,var(--bg) 340px)}
 font-variant-numeric:tabular-nums;min-width:128px;text-align:center}
 @media(max-width:760px){.clock-chip{display:inline-block;min-width:0}}
 
+/* Centred loading screen + animated popup messages (2026-12-17) */
+.loader{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;
+background:radial-gradient(640px 360px at 85% 0%,rgba(242,181,68,.30),transparent 60%),
+radial-gradient(640px 460px at 0% 100%,rgba(200,30,58,.38),transparent 55%),
+linear-gradient(140deg,var(--deep),var(--navy2))}
+.loader-card{background:#fff;border-radius:26px;padding:34px 40px;text-align:center;width:min(400px,94vw);
+border-top:6px solid var(--gold);box-shadow:0 28px 70px rgba(0,0,0,.38);animation:popIn .45s cubic-bezier(.2,.9,.3,1.15) both}
+.loader-card .logos{margin-bottom:14px}
+.loader-card .logos img{height:70px}
+.loader-card h3{margin:0 0 5px;color:var(--navy);font-size:20px}
+.loader-card p{margin:0 0 20px;color:var(--mu);font-size:13.5px}
+.loader-ring{width:54px;height:54px;margin:0 auto 18px;border-radius:50%;
+border:5px solid #e3eaf8;border-top-color:var(--red);border-right-color:var(--gold);animation:sp .75s linear infinite}
+.loader-bar{height:8px;border-radius:99px;background:#e8ecf5;overflow:hidden}
+.loader-bar i{display:block;height:100%;width:42%;border-radius:99px;
+background:linear-gradient(90deg,var(--navy2),var(--red),var(--gold));animation:loadSlide 1.15s ease-in-out infinite}
+@keyframes loadSlide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+.toast{position:fixed;top:22px;bottom:auto;right:auto;left:50%;transform:translateX(-50%);z-index:70;
+display:flex;align-items:center;gap:11px;max-width:min(520px,92vw);padding:14px 20px 16px;border-radius:16px;
+background:#fff;color:var(--navy);border:1px solid var(--bd);border-left:6px solid var(--ok);
+box-shadow:0 20px 46px rgba(11,30,66,.28);font-weight:700;overflow:hidden;
+animation:toastDrop .5s cubic-bezier(.2,.9,.3,1.25) both}
+.toast.err-toast{border-left-color:var(--red)}
+.toast .ticon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;
+background:#dcf5e7;color:var(--ok);font-size:16px;animation:iconPop .55s cubic-bezier(.2,.9,.3,1.4) both}
+.toast.err-toast .ticon{background:#fde3e9;color:var(--red)}
+.toast::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;transform-origin:left;
+background:linear-gradient(90deg,var(--ok),var(--gold));animation:toastBar 3.2s linear both}
+.toast.err-toast::after{background:linear-gradient(90deg,var(--red),var(--gold))}
+@keyframes toastDrop{from{opacity:0;transform:translate(-50%,-34px) scale(.95)}
+60%{opacity:1;transform:translate(-50%,5px) scale(1.015)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes toastBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.btn[disabled]{opacity:.75;cursor:wait;transform:none}
+
 /* ===== Fee voucher printing: siblings combined, school + student copies ===== */
 @page{size:A4 portrait;margin:8mm}
 @media print{
   body{background:#fff}
-  .login,.app,.modal,.toast{display:none!important}
+  .login,.app,.modal,.toast,.loader{display:none!important}
   #printArea{display:block}
   .sheet{height:278mm;display:flex;flex-direction:column;page-break-after:always;break-after:page}
   .sheet:last-child{page-break-after:auto;break-after:auto}
@@ -375,20 +409,20 @@ font-variant-numeric:tabular-nums;min-width:128px;text-align:center}
     <section class="login-brand">
       <div class="logos"><img alt="Alliance Pre Schools" src="logo-pre.png"><img alt="Alliance Group of Schools" src="logo.png"></div>
       <h1>Alliance Group of Schools</h1>
-      <p>Play Group se Matric tak, tamam students, fees aur vouchers aik hi jagah.</p>
+      <p>From Play Group to Matric, all students, fees and vouchers in one place.</p>
       <div class="login-points">
-        <div>👨‍🎓 <span>Students aur siblings ka mukammal record</span></div>
-        <div>💰 <span>Monthly fee vouchers aur collection</span></div>
-        <div>🖨 <span>Siblings ka combined print voucher</span></div>
+        <div>👨‍🎓 <span>Complete student and sibling records</span></div>
+        <div>💰 <span>Monthly fee vouchers and collection</span></div>
+        <div>🖨 <span>Combined printed voucher for siblings</span></div>
       </div>
     </section>
     <section class="login-form">
       <h2>Welcome back 👋</h2>
       <p>Sign in to the school management system</p>
-      <label for="em">Email</label><input id="em" type="email" required autocomplete="username" placeholder="Email likhein">
-      <label for="pw">Password</label><input id="pw" type="password" required autocomplete="current-password" placeholder="Apna password likhein">
+      <label for="em">Email</label><input id="em" type="email" required autocomplete="username" placeholder="Enter your email">
+      <label for="pw">Password</label><input id="pw" type="password" required autocomplete="current-password" placeholder="Enter your password">
       <div class="err" id="lerr"></div>
-      <button class="btn" style="width:100%;margin-top:8px;padding:13px">Sign in →</button>
+      <button class="btn" id="loginBtn" style="width:100%;margin-top:8px;padding:13px">Sign in →</button>
     </section>
   </form>
 </div>
@@ -409,6 +443,13 @@ font-variant-numeric:tabular-nums;min-width:128px;text-align:center}
     <main class="main" id="main"></main>
   </div>
 </div>
+<div class="loader hide" id="loader"><div class="loader-card">
+  <div class="logos"><img alt="Alliance Pre Schools" src="logo-pre.png"><img alt="Alliance Group of Schools" src="logo.png"></div>
+  <div class="loader-ring"></div>
+  <h3>Loading Alliance School</h3>
+  <p>Please wait, your school data is being loaded…</p>
+  <div class="loader-bar"><i></i></div>
+</div></div>
 <div id="modal"></div>
 <div id="printArea"></div>
 
@@ -443,7 +484,14 @@ const S={classes:DEF_CLASSES,sections:[],students:[],vouchers:[],feeMonths:{},fe
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
-const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)};
+const toast=m=>{
+  document.querySelectorAll(".toast").forEach(x=>x.remove());
+  const err=/could not|wrong|please|already|must|more than|something went|no vouchers|add at least/i.test(m);
+  const t=document.createElement("div");
+  t.className="toast"+(err?" err-toast":"");
+  t.innerHTML=`<span class="ticon">${err?"⚠":"✓"}</span><span>${esc(m)}</span>`;
+  document.body.append(t);setTimeout(()=>t.remove(),3200);
+};
 const num=(v,d=0)=>{const n=Number(v);return v===""||v==null||isNaN(n)?d:n};
 const rs=n=>"Rs "+num(n).toLocaleString("en-PK");
 const monthLabel=m=>{const[y,mo]=String(m).split("-").map(Number);return new Date(y,(mo||1)-1,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"})};
@@ -451,18 +499,21 @@ const dateLabel=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"nu
 
 $("#lf").addEventListener("submit",async e=>{
   e.preventDefault();$("#lerr").textContent="";
+  const btn=$("#loginBtn");btn.disabled=true;btn.textContent="Signing in… please wait";
   try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}
-  catch{$("#lerr").textContent="Wrong email or password. Check both and try again."}
+  catch{$("#lerr").textContent="Wrong email or password. Check both and try again.";
+    btn.disabled=false;btn.textContent="Sign in →"}
 });
 
 onAuthStateChanged(auth,async u=>{
   $("#login").classList.toggle("hide",!!u);$("#app").classList.toggle("hide",!u);
-  if(!u)return;
-  $("#main").innerHTML=`<div class="card" style="text-align:center;padding:48px 16px"><div class="spin"></div><b style="color:var(--navy)">Loading Alliance School…</b></div>`;
+  if(!u){$("#loader").classList.add("hide");return}
+  $("#loader").classList.remove("hide");
   try{
     await loadCore();render();
-    loadFees().then(()=>{if(!$("#modal").innerHTML)render()}).catch(()=>toast("Fees data load nahi hua. Page refresh karein."));
+    loadFees().then(()=>{if(!$("#modal").innerHTML)render()}).catch(()=>toast("Fees data could not be loaded. Please refresh the page."));
   }catch(e){toast("Could not load data. Check Firestore rules are published.")}
+  finally{$("#loader").classList.add("hide")}
 });
 
 async function loadCore(){
@@ -549,10 +600,10 @@ function animateCounters(root){
     },delay);
   });
 }
-const TITLES={dash:["Dashboard","School ki aaj ki mukammal jhalak"],
-students:["Students","Admissions, siblings aur student records"],
-fees:["Fees & Vouchers","Monthly vouchers, collection aur pending fees"],
-settings:["Settings","Fee defaults, classes aur sections"]};
+const TITLES={dash:["Dashboard","A complete overview of your school today"],
+students:["Students","Admissions, siblings and student records"],
+fees:["Fees & Vouchers","Monthly vouchers, collection and pending fees"],
+settings:["Settings","Fee defaults, classes and sections"]};
 function render(){
   const changed=S.view!==lastView;
   if(changed||!$("#nav").innerHTML){
@@ -595,13 +646,13 @@ function vDash(){
     <div class="kpi"><div class="krow"><i class="ic">👨‍🎓</i><span class="kchip">${S.classes.length} classes</span></div>
       <b data-count="${a.length}">${a.length}</b><span>Active students</span><small>${left} student(s) left school</small></div>
     <div class="kpi r"><div class="krow"><i class="ic">🆕</i><span class="kchip">${monthLabel(m)}</span></div>
-      <b data-count="${neu}">${neu}</b><span>New admissions</span><small>Is mahine ke naye students</small></div>
+      <b data-count="${neu}">${neu}</b><span>New admissions</span><small>New students this month</small></div>
     <div class="kpi"><div class="krow"><i class="ic">💰</i><span class="kchip">${S.feesLoaded?pct+"% collected":"…"}</span></div>
       <b ${S.feesLoaded?`data-count="${collected}" data-rs="1"`:""}>${S.feesLoaded?rs(collected):"…"}</b><span>Fees collected</span>
-      <small>${S.feesLoaded?"Kul billed "+rs(billed):"Fees load ho rahi hain"}</small></div>
+      <small>${S.feesLoaded?"Total billed "+rs(billed):"Loading fees…"}</small></div>
     <div class="kpi r"><div class="krow"><i class="ic">🧾</i><span class="kchip">${balCount} balance</span></div>
       <b ${S.feesLoaded?`data-count="${pending}" data-rs="1"`:""}>${S.feesLoaded?rs(pending):"…"}</b><span>Fees pending</span>
-      <small>${balCount} voucher(s) ka balance baqi hai</small></div>
+      <small>${balCount} voucher(s) still have a balance</small></div>
   </div>
 
   <div class="grid2">
@@ -615,23 +666,23 @@ function vDash(){
           <div><span>Total billed</span><b>${S.feesLoaded?rs(billed):"…"}</b></div>
           <div><span>Collected</span><b>${S.feesLoaded?rs(collected):"…"}</b></div>
           <div><span>Pending</span><b>${S.feesLoaded?rs(pending):"…"}</b></div>
-          <div><span>Balance walay vouchers</span><b>${balCount}</b></div>
+          <div><span>Vouchers with balance</span><b>${balCount}</b></div>
         </div>
       </div>
-      <button class="btn navy" data-a="nav" data-id="fees" style="margin-top:16px">Fees &amp; vouchers kholein</button>
+      <button class="btn navy" data-a="nav" data-id="fees" style="margin-top:16px">Open fees &amp; vouchers</button>
     </section>
   </div>
 
   <div class="grid2b">
     <section class="panel"><div class="panel-head"><h3>🆕 Recent admissions</h3>
-      <button class="btn alt sm" data-a="nav" data-id="students">Sab students</button></div>
+      <button class="btn alt sm" data-a="nav" data-id="students">All students</button></div>
       ${recent.map(s=>`<div class="recent-row">${avatar(s.name)}
         <div><b>${esc(s.name)}</b><small>${esc(s.class)} · ID ${esc(s.admNo)} · Father: ${esc(s.father)}</small></div>
         <span class="when">${esc(dateLabel(s.admDate))}</span></div>`).join("")
-        ||`<div class="empty">Abhi koi student add nahi hua.<br><button class="btn" data-a="add" style="margin-top:12px">+ Pehla student add karein</button></div>`}
+        ||`<div class="empty">No students have been added yet.<br><button class="btn" data-a="add" style="margin-top:12px">+ Add the first student</button></div>`}
     </section>
-    <section class="panel"><div class="panel-head"><h3>🚀 Coming next</h3><span>Agli updates</span></div>
-      ${[["🧾","Expenses","School ke rozana kharchay"],["👩‍🏫","Staff & salaries","Teachers aur staff ka record"],["📝","Exams & results","Marks, grades aur report cards"]]
+    <section class="panel"><div class="panel-head"><h3>🚀 Coming next</h3><span>Upcoming modules</span></div>
+      ${[["🧾","Expenses","Daily school expenses"],["👩‍🏫","Staff & salaries","Teacher and staff records"],["📝","Exams & results","Marks, grades and report cards"]]
         .map(([i,n,sub])=>`<div class="module-row"><i class="ic">${i}</i><div><b>${n}</b><small>${sub}</small></div><span class="tag w">Coming soon</span></div>`).join("")}
     </section>
   </div>`;
@@ -695,7 +746,7 @@ function feeRows(){
 const monthVouchers=()=>feeRows().map(r=>r.v).filter(Boolean);
 
 function vFees(){
-  if(!S.feesLoaded)return `<div class="panel" style="text-align:center;padding:48px 16px"><div class="spin"></div><b style="color:var(--navy)">Fees load ho rahi hain…</b></div>`;
+  if(!S.feesLoaded)return `<div class="panel" style="text-align:center;padding:48px 16px"><div class="spin"></div><b style="color:var(--navy)">Loading fees…</b></div>`;
   const list=feeRows(),all=S.vouchers.filter(v=>v.month===S.feeMonth);
   const billed=all.reduce((x,v)=>x+num(v.total),0),collected=all.reduce((x,v)=>x+num(v.paidAmount),0);
   const pendingCount=all.filter(v=>balance(v)>0).length;
@@ -709,16 +760,16 @@ function vFees(){
     <button class="btn" data-a="genvouchers">Generate vouchers for ${esc(monthLabel(S.feeMonth))}</button>
     <button class="btn navy" data-a="printall" style="margin-left:auto">🖨 Print vouchers (${monthVouchers().length})</button>
   </div>
-  <p style="color:var(--mu);font-size:13px;margin:12px 0 0">Student add hotay hi us ka naam neeche list mein aa jata hai. Voucher banane ke liye due date set karke "Generate vouchers" dabayein, ya kisi ek student ke saamne "Generate voucher" dabayein. Jis ka voucher is mahine ka pehle se bana hai, us ka dobara nahi banega. <b>Siblings ka print ek hi combined voucher hoga</b> (sab bachon ke naam aur kul fees ek voucher par), lekin neeche list mein har bacha alag rahega taake kis ki fee aayi aur kis ki nahi, ye alag alag check ho sakay.${notGen?` <b>${notGen} student(s) ke voucher abhi generate nahi hue.</b>`:""}</p></div>
+  <p style="color:var(--mu);font-size:13px;margin:12px 0 0">As soon as a student is added, their name appears in the list below. Set the due date and click "Generate vouchers", or click "Generate voucher" beside any single student. A voucher that already exists for this month will not be created again. <b>Siblings print on one combined voucher</b> (all children and their total fees on a single voucher), while the list below keeps every child separate so you can check whose fee has been received and whose has not.${notGen?` <b>${notGen} student voucher(s) have not been generated yet.</b>`:""}</p></div>
   <div class="kpis">
     <div class="kpi"><div class="krow"><i class="ic">🧾</i><span class="kchip">${esc(monthLabel(S.feeMonth))}</span></div>
-      <b data-count="${billed}" data-rs="1">${rs(billed)}</b><span>Total billed</span><small>${all.length} voucher(s) generate hue</small></div>
+      <b data-count="${billed}" data-rs="1">${rs(billed)}</b><span>Total billed</span><small>${all.length} voucher(s) generated</small></div>
     <div class="kpi r"><div class="krow"><i class="ic">💰</i><span class="kchip">${pct}%</span></div>
-      <b data-count="${collected}" data-rs="1">${rs(collected)}</b><span>Collected</span><small>Ab tak wasool shuda fees</small></div>
-    <div class="kpi"><div class="krow"><i class="ic">⏳</i><span class="kchip">${100-pct}% baqi</span></div>
-      <b data-count="${billed-collected}" data-rs="1">${rs(billed-collected)}</b><span>Pending</span><small>Wasooli ke liye baqi raqam</small></div>
+      <b data-count="${collected}" data-rs="1">${rs(collected)}</b><span>Collected</span><small>Fees received so far</small></div>
+    <div class="kpi"><div class="krow"><i class="ic">⏳</i><span class="kchip">${100-pct}% remaining</span></div>
+      <b data-count="${billed-collected}" data-rs="1">${rs(billed-collected)}</b><span>Pending</span><small>Amount still to be collected</small></div>
     <div class="kpi r"><div class="krow"><i class="ic">👨‍🎓</i><span class="kchip">Balance</span></div>
-      <b>${pendingCount} / ${all.length}</b><span>Students with balance</span><small>${notGen} voucher(s) abhi generate nahi hue</small></div>
+      <b>${pendingCount} / ${all.length}</b><span>Students with balance</span><small>${notGen} voucher(s) not generated yet</small></div>
   </div>
   <div class="toolbar">
     <div class="toolbar-row">
@@ -741,7 +792,7 @@ function vFees(){
       ?`<button class="btn alt sm" data-a="printone" data-id="${v.id}">🖨 Print</button>
         ${bal>0?`<button class="btn sm" data-a="collect" data-id="${v.id}">💰 Collect fee</button>`:""}`
       :`<button class="btn sm" data-a="genone" data-id="${r.s.id}">Generate voucher</button>`}</div></td></tr>`}).join("")
-    ||`<tr><td colspan="8" class="empty">Abhi koi student nahi hai. Pehle Students mein jaa kar student add karein, us ka naam yahan khud aa jayega.</td></tr>`}
+    ||`<tr><td colspan="8" class="empty">No students yet. Add a student from the Students section and their name will appear here automatically.</td></tr>`}
   </tbody></table></div>`;
 }
 
@@ -750,7 +801,7 @@ function vSettings(){
   const feeInput=(id,label,v)=>`<div><label>${label}</label><input type="number" min="0" id="${id}" value="${esc(v)}"></div>`;
   return `<div class="settings-grid">
   <div class="card"><h3>💰 Fee defaults for new admissions</h3>
-    <p style="color:var(--mu);font-size:13px;margin-top:0">Ye amounts naye student ke form mein khud aa jayenge. Kisi student ki fee alag ho to us ke form mein badal sakte hain; purane students par is ka asar nahi hoga.</p>
+    <p style="color:var(--mu);font-size:13px;margin-top:0">These amounts appear automatically in the new admission form. If a student's fee is different, change it in their form; existing students are not affected.</p>
     <div class="g2">
       ${feeInput("fd_monthly","Monthly Fee (Rs)",f.monthly)}
       ${feeInput("fd_registration","Registration Fee (Rs)",f.registration)}
@@ -786,7 +837,7 @@ function form(s={}){
    <div><label>Admission date</label><input type="date" name="admDate" required value="${esc(s.admDate||today())}"></div>
    <div><label>Student name</label><input name="name" required value="${esc(s.name)}"></div>
    <div><label>Father / guardian name</label><input name="father" required value="${esc(s.father)}"></div>
-   <div><label>Father CNIC (siblings ki pehchan ke liye)</label><input name="fatherCnic" id="fcnic" inputmode="numeric" maxlength="15" placeholder="35202-1234567-1" value="${esc(formatCnic(s.fatherCnic))}"></div>
+   <div><label>Father CNIC (used to identify siblings)</label><input name="fatherCnic" id="fcnic" inputmode="numeric" maxlength="15" placeholder="35202-1234567-1" value="${esc(formatCnic(s.fatherCnic))}"></div>
    <div><label>Class</label><select name="class" id="fclass">${opt(S.classes,s.class)}</select></div>
    <div><label>Section</label><select name="section"><option value="">None</option>${opt(S.sections,s.section)}</select></div>
    <div><label>Guardian phone</label><input name="phone" inputmode="tel" value="${esc(s.phone)}"></div>
@@ -794,7 +845,7 @@ function form(s={}){
   </div><label>Address</label><input name="address" value="${esc(s.address)}">
   ${(()=>{const sibs=siblingsOf(s);return sibs.length?`<div class="feebox"><h3>Siblings in school (same father CNIC)</h3><p>${sibs.map(x=>esc(x.name)+" — "+esc(x.class)+" (Student ID "+esc(x.admNo)+")").join("<br>")}</p></div>`:""})()}
   <div class="feebox"><h3>Fee structure</h3>
-    <p>One-time charges agar <b>Paid</b> mark hon to fee voucher mein nahi aayenge; <b>Unpaid</b> hon to voucher mein shamil honge. Stationery charges sirf Play Group, Nursery aur Prep ke liye hain.</p>
+    <p>One-time charges marked <b>Paid</b> will not appear on the fee voucher; <b>Unpaid</b> charges will be included. Stationery charges apply only to Play Group, Nursery and Prep.</p>
     <div class="g3"><div><label>Monthly Fee</label></div>
       <div><label>Amount (Rs)</label><input type="number" min="0" name="monthlyFee" value="${esc(f.monthly)}"></div><div></div></div>
     ${CHARGES.map(chargeRow).join("")}
@@ -808,7 +859,7 @@ function form(s={}){
   $("#sf").addEventListener("submit",async e=>{
     e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
     if(S.students.some(x=>x.admNo===d.admNo&&x.id!==s.id)){toast("This Student ID already exists.");return}
-    if(d.fatherCnic&&cnicDigits(d.fatherCnic).length!==13){toast("Father CNIC 13 digits ka hona chahiye.");return}
+    if(d.fatherCnic&&cnicDigits(d.fatherCnic).length!==13){toast("Father CNIC must be 13 digits.");return}
     d.fatherCnic=formatCnic(d.fatherCnic);
     d.monthlyFee=num(d.monthlyFee,S.feeDefaults.monthly);
     for(const[key,,amtF,paidF]of CHARGES){d[amtF]=num(d[amtF],S.feeDefaults[key]);d[paidF]=d[paidF]==="paid"}
@@ -835,14 +886,14 @@ function siblingsModal(s){
 
 async function deleteStudent(s){
   const mine=S.vouchers.filter(v=>v.studentDocId===s.id);
-  if(!confirm(`Delete ${s.name} (Student ID ${s.admNo}) permanently?\n\nUs ke ${mine.length} fee voucher(s) bhi delete ho jayenge. Ye wapas nahi aayega.\n\nAgar student ne school chhoda hai to Delete ke bajaye "Mark left" use karein, taake record mehfooz rahe.`))return;
+  if(!confirm(`Delete ${s.name} (Student ID ${s.admNo}) permanently?\n\nTheir ${mine.length} fee voucher(s) will also be deleted. This cannot be undone.\n\nIf the student has left the school, use "Mark left" instead of Delete so the record stays safe.`))return;
   const batch=writeBatch(db);
   batch.delete(doc(db,"students",s.id));
   mine.forEach(v=>batch.delete(doc(db,"vouchers",v.id)));
   await batch.commit();
   S.students=S.students.filter(x=>x.id!==s.id);
   S.vouchers=S.vouchers.filter(v=>v.studentDocId!==s.id);
-  render();toast("Student delete ho gaya.");
+  render();toast("Student deleted.");
 }
 
 function collectForm(v){
@@ -861,8 +912,8 @@ function collectForm(v){
   $("#cf").addEventListener("submit",async e=>{
     e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
     let amount=num(d.amount);
-    if(amount<=0){toast("Amount likhein.");return}
-    if(amount>totalDue){toast(`Amount total balance (${rs(totalDue)}) se zyada hai.`);return}
+    if(amount<=0){toast("Please enter an amount.");return}
+    if(amount>totalDue){toast(`Amount is more than the total balance (${rs(totalDue)}).`);return}
     /* pay this voucher first, then oldest unpaid vouchers of the same student */
     const mine=S.vouchers.filter(x=>x.studentDocId===v.studentDocId&&balance(x)>0)
       .sort((a,b)=>(a.id===v.id?-1:b.id===v.id?1:a.month.localeCompare(b.month)));
@@ -894,7 +945,7 @@ function collectForm(v){
 
 async function saveDueDate(){
   const due=$("#fdue").value;
-  if(!due){toast("Pehle due date select karein.");return null}
+  if(!due){toast("Please select a due date first.");return null}
   await setDoc(doc(db,"feeMonths",S.feeMonth),{dueDate:due},{merge:true});
   S.feeMonths[S.feeMonth]={...(S.feeMonths[S.feeMonth]||{}),dueDate:due};
   const mine=S.vouchers.filter(v=>v.month===S.feeMonth&&v.dueDate!==due);
@@ -919,15 +970,15 @@ async function generateOne(studentDocId){
   if(!due){$("#fdue")?.focus();return}
   const s=S.students.find(x=>x.id===studentDocId);if(!s)return;
   const v=buildVoucher(s,due);
-  if(!v){render();toast("Is student ka voucher is mahine ka pehle se bana hai.");return}
+  if(!v){render();toast("This student already has a voucher for this month.");return}
   const{id,...data}=v;
   await setDoc(doc(db,"vouchers",id),data);
-  S.vouchers.push(v);render();toast(`${s.name} ka voucher ban gaya.`);
+  S.vouchers.push(v);render();toast(`Voucher created for ${s.name}.`);
 }
 async function generateVouchers(){
   const due=await saveDueDate();if(!due)return;
   const students=active();
-  if(!students.length){toast("Pehle students add karein, phir vouchers banenge.");return}
+  if(!students.length){toast("Please add students first, then vouchers can be generated.");return}
   const fresh=students.map(s=>buildVoucher(s,due)).filter(Boolean);
   const skipped=students.length-fresh.length;
   for(let i=0;i<fresh.length;i+=400){
@@ -936,7 +987,7 @@ async function generateVouchers(){
     await batch.commit();
   }
   S.vouchers.push(...fresh);render();
-  toast(`${fresh.length} voucher(s) ban gaye${skipped?`, ${skipped} pehle se bane hue the`:""}.`);
+  toast(`${fresh.length} voucher(s) generated${skipped?`, ${skipped} already existed`:""}.`);
 }
 
 /* ---- voucher printing: siblings (same father CNIC) print as ONE combined voucher ---- */
@@ -1007,14 +1058,14 @@ function packFamilies(groups){
   return pages;
 }
 function printVouchers(list){
-  if(!list.length){toast("Print karne ke liye koi voucher nahi hai.");return}
+  if(!list.length){toast("There are no vouchers to print.");return}
   const groups=familyGroups(expandSiblingVouchers(list));
   const missing=missingSiblings(groups);
-  if(missing.length&&!confirm(`In siblings ke voucher abhi generate nahi hue, woh combined voucher mein shamil nahi honge:
+  if(missing.length&&!confirm(`These siblings do not have vouchers generated yet, so they will not be included in the combined voucher:
 
 ${missing.map(s=>s.name+" ("+s.class+")").join(String.fromCharCode(10))}
 
-Phir bhi print karein?`))return;
+Print anyway?`))return;
   $("#printArea").innerHTML=packFamilies(groups).map(page=>
     `<div class="sheet">${page.map(({g,u})=>
       `<div class="pair" style="flex:${u}">${familySlip(g,"School")}${familySlip(g,"Student")}</div>`).join("")}</div>`
@@ -1060,7 +1111,7 @@ document.addEventListener("click",async e=>{
     else if(a==="collect")collectForm(S.vouchers.find(x=>x.id===id));
     else if(a==="printone")printVouchers([S.vouchers.find(x=>x.id===id)].filter(Boolean));
     else if(a==="printall")printVouchers(monthVouchers());
-    else if(a==="savedue"){if(await saveDueDate()){render();toast("Due date save ho gayi.")}}
+    else if(a==="savedue"){if(await saveDueDate()){render();toast("Due date saved.")}}
     else if(a==="genvouchers")await generateVouchers();
     else if(a==="toggle"){
       const s=S.students.find(x=>x.id===id),left=s.status!=="left";
@@ -1090,7 +1141,7 @@ document.addEventListener("click",async e=>{
       const rows=[h,...S.students.map(s=>h.map(k=>s[k]??""))].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
       const l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["\ufeff"+rows],{type:"text/csv"}));l.download="students.csv";l.click();
     }
-  }catch(err){toast("Kuch ghalat ho gaya. Internet check karke dobara koshish karein.")}
+  }catch(err){toast("Something went wrong. Check your internet and try again.")}
 });
 </script>
 </body>
