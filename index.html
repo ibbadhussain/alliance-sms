@@ -129,6 +129,131 @@ background:linear-gradient(180deg,#fbfcff,#f3f6fc);font-size:20px}
 .main{padding:16px 12px}.g2,.g3{grid-template-columns:1fr}.hero{padding:18px}}
 
 
+/* ===== Modern layout redesign (2026-12-17) ===== */
+.app{background:transparent}
+.side{width:262px;padding:18px 16px}
+.brand{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px 12px}
+.badge img{height:46px}
+.nav-label{font-size:11px;letter-spacing:1.6px;font-weight:800;opacity:.5;margin:18px 12px 7px}
+.nav{gap:5px;margin-top:2px}
+.nav button{padding:9px 11px;border-radius:14px;font-size:14.5px}
+.nav .ni{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.10);font-size:16px;flex:none}
+.nav button.on{background:linear-gradient(135deg,#fff,#e9eef8);color:var(--navy);box-shadow:0 10px 22px rgba(0,0,0,.22)}
+.nav button.on .ni{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff}
+.user-chip{display:flex;gap:11px;align-items:center;background:rgba(255,255,255,.09);
+border:1px solid rgba(255,255,255,.14);padding:11px 12px;border-radius:16px;margin:16px 2px 10px}
+.user-chip b{display:block;font-size:14px}.user-chip small{opacity:.7;font-size:12px}
+.avatar{width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;
+font-weight:800;font-size:14px;flex:none;box-shadow:0 6px 14px rgba(16,41,90,.22)}
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:14px;
+padding:15px 30px;background:rgba(238,241,247,.85);backdrop-filter:blur(14px);border-bottom:1px solid rgba(221,227,239,.9)}
+.topbar h1{margin:0;font-size:22px;color:var(--navy)}
+.topbar p{margin:2px 0 0;color:var(--mu);font-size:13px}
+.top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.date-chip{background:#fff;border:1px solid var(--bd);color:var(--navy);font-weight:700;font-size:13px;
+padding:9px 14px;border-radius:999px;box-shadow:var(--shadow-sm)}
+.main{padding:22px 30px 36px;max-width:1480px}
+.welcome{color:#fff;border-radius:24px;padding:26px 28px;margin-bottom:18px;position:relative;overflow:hidden;
+display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:var(--shadow);
+background:radial-gradient(420px 220px at 96% -60px,rgba(242,181,68,.45),transparent 62%),
+radial-gradient(380px 260px at -40px 130%,rgba(200,30,58,.5),transparent 58%),
+linear-gradient(120deg,var(--deep),var(--navy2))}
+.welcome h2{color:#fff;font-size:27px;margin:0 0 6px}
+.welcome p{margin:0;opacity:.88;font-size:14.5px}
+.welcome .qa{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.welcome .btn.alt{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.45);box-shadow:none}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid rgba(221,227,239,.75);border-radius:20px;padding:18px;box-shadow:var(--shadow-sm);
+position:relative;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
+.kpi::after{content:"";position:absolute;right:-26px;top:-26px;width:84px;height:84px;border-radius:50%;background:rgba(29,64,124,.06)}
+.kpi.r::after{background:rgba(200,30,58,.07)}
+.kpi:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(16,41,90,.16)}
+.kpi .krow{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.kpi b{display:block;font-size:27px;color:var(--navy);line-height:1.15}
+.kpi span{color:var(--mu);font-size:13px;font-weight:600}
+.kpi small{display:block;color:var(--mu);font-size:12px;margin-top:5px}
+.kchip{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#e3eaf8;color:var(--navy)}
+.kpi.r .kchip{background:#fbe3e8;color:var(--red)}
+.grid2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:18px;align-items:start}
+.grid2b{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid rgba(221,227,239,.75);border-radius:20px;padding:20px;box-shadow:var(--shadow-sm)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.panel-head h3{margin:0;font-size:16.5px;color:var(--navy)}
+.panel-head span{color:var(--mu);font-size:12.5px}
+.ring-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.ring{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;flex:none;
+background:conic-gradient(var(--red) calc(var(--p)*1%),#e8ecf5 0)}
+.ring-in{width:102px;height:102px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center}
+.ring-in b{display:block;font-size:25px;color:var(--navy);line-height:1}
+.ring-in span{font-size:11px;color:var(--mu);font-weight:700}
+.legend{flex:1;min-width:150px}
+.legend div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eef1f7;font-size:13.5px}
+.legend div:last-child{border-bottom:0}
+.legend span{color:var(--mu)}.legend b{color:var(--navy)}
+.recent-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #eef1f7}
+.recent-row:last-child{border-bottom:0}
+.recent-row b{display:block;color:var(--navy);font-size:14.5px}
+.recent-row small{color:var(--mu)}
+.recent-row .when{margin-left:auto;color:var(--mu);font-size:12.5px;white-space:nowrap}
+.module-row{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid #e6ebf5;border-radius:16px;margin-bottom:10px;background:linear-gradient(180deg,#fbfcff,#f4f7fd)}
+.module-row:last-child{margin-bottom:0}
+.module-row b{display:block;color:var(--navy)}
+.module-row small{color:var(--mu)}
+.module-row .tag{margin-left:auto}
+.toolbar{background:#fff;border:1px solid rgba(221,227,239,.75);border-radius:20px;padding:16px;box-shadow:var(--shadow-sm);margin-bottom:16px}
+.toolbar-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:240px;max-width:460px}
+.search-wrap span{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.55}
+.search-wrap input{padding-left:42px;border-radius:999px;background:#f6f8fc}
+.toolbar .tabs{margin:14px 0 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#eef2fa;color:var(--navy);font-weight:700;font-size:12.5px;padding:7px 12px;border-radius:999px}
+.chip.red{background:#fbe3e8;color:var(--red)}
+.stu-cell{display:flex;align-items:center;gap:11px;min-width:170px}
+.stu-cell b{display:block;color:var(--navy)}
+.stu-cell small{color:var(--mu)}
+.class-pill{background:#e3eaf8;color:var(--navy);font-weight:700;font-size:12.5px;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.fee-progress{height:13px;background:#e8ecf5;border-radius:99px;overflow:hidden;margin:4px 0 8px}
+.fee-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--navy2),var(--red),var(--gold))}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.settings-grid .card{margin-bottom:0}
+.main.view-anim .kpi{animation:fadeUp .55s cubic-bezier(.2,.8,.3,1) both}
+.main.view-anim .kpi:nth-child(2){animation-delay:.08s}
+.main.view-anim .kpi:nth-child(3){animation-delay:.16s}
+.main.view-anim .kpi:nth-child(4){animation-delay:.24s}
+.main.view-anim .kpi .ic{animation:iconPop .65s cubic-bezier(.2,.9,.3,1.3) both}
+.main.view-anim .kpi:nth-child(2) .ic{animation-delay:.16s}
+.main.view-anim .kpi:nth-child(3) .ic{animation-delay:.24s}
+.main.view-anim .kpi:nth-child(4) .ic{animation-delay:.32s}
+.main.view-anim .welcome::after{content:"";position:absolute;top:0;bottom:0;width:42%;left:0;pointer-events:none;
+background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:shine 1.15s ease .25s both}
+.main.view-anim .fee-progress i{transform-origin:left center;animation:barGrow .95s cubic-bezier(.2,.8,.3,1) both}
+@media(max-width:1150px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid2b,.settings-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.content{width:100%}.topbar{position:static;padding:14px}.main{padding:16px 12px 28px}
+.kpis{grid-template-columns:1fr 1fr;gap:10px}.kpi{padding:14px}.kpi b{font-size:21px}.date-chip{display:none}
+.user-chip{display:none}.nav-label{display:none}.welcome{padding:20px}}
+
+/* Login split-screen redesign */
+.login form{width:min(980px,96vw);padding:0;overflow:hidden;display:grid;grid-template-columns:1.05fr 1fr;border-top:0}
+.login-brand{color:#fff;padding:38px 36px;display:flex;flex-direction:column;justify-content:center;
+background:radial-gradient(360px 220px at 100% 0%,rgba(242,181,68,.45),transparent 62%),
+radial-gradient(340px 260px at 0% 115%,rgba(200,30,58,.55),transparent 58%),
+linear-gradient(150deg,var(--deep),var(--navy2))}
+.login-brand .logos{justify-content:flex-start;margin-bottom:22px}
+.login-brand .logos img{background:#fff;border-radius:16px;padding:8px;height:92px}
+.login-brand h1{color:#fff;text-align:left;font-size:31px;line-height:1.2;margin:0 0 10px}
+.login-brand p{color:rgba(255,255,255,.85);text-align:left;margin:0 0 24px;font-size:15px;line-height:1.6}
+.login-points{display:grid;gap:11px}
+.login-points div{display:flex;gap:11px;align-items:center;background:rgba(255,255,255,.10);
+border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:11px 13px;font-size:14px}
+.login-form{padding:38px 36px;display:flex;flex-direction:column;justify-content:center}
+.login-form h2{margin:0 0 6px;color:var(--navy);font-size:24px}
+.login-form>p{margin:0 0 14px;color:var(--mu);text-align:left}
+@media(max-width:760px){.login form{grid-template-columns:1fr}.login-brand{padding:24px}
+.login-brand .logos img{height:64px}.login-brand h1{font-size:24px}.login-points{display:none}.login-form{padding:26px 24px}}
+
 /* Attractive animations (selected by Ibbad, 2026-12-17) */
 @keyframes fadeUp{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -235,13 +360,24 @@ transform:translateX(-160%) skewX(-18deg);transition:transform .65s ease}
 
 <div class="login" id="login">
   <form id="lf">
-    <div class="logos"><img alt="Alliance Pre Schools" src="logo-pre.png"><img alt="Alliance Group of Schools" src="logo.png"></div>
-    <h1>Alliance Group of Schools</h1>
-    <p>Sign in to the school management system</p>
-    <label for="em">Email</label><input id="em" type="email" required autocomplete="username">
-    <label for="pw">Password</label><input id="pw" type="password" required autocomplete="current-password">
-    <div class="err" id="lerr"></div>
-    <button class="btn" style="width:100%;margin-top:6px">Sign in</button>
+    <section class="login-brand">
+      <div class="logos"><img alt="Alliance Pre Schools" src="logo-pre.png"><img alt="Alliance Group of Schools" src="logo.png"></div>
+      <h1>Alliance Group of Schools</h1>
+      <p>Play Group se Matric tak, tamam students, fees aur vouchers aik hi jagah.</p>
+      <div class="login-points">
+        <div>👨‍🎓 <span>Students aur siblings ka mukammal record</span></div>
+        <div>💰 <span>Monthly fee vouchers aur collection</span></div>
+        <div>🖨 <span>Siblings ka combined print voucher</span></div>
+      </div>
+    </section>
+    <section class="login-form">
+      <h2>Welcome back 👋</h2>
+      <p>Sign in to the school management system</p>
+      <label for="em">Email</label><input id="em" type="email" required autocomplete="username" placeholder="Email likhein">
+      <label for="pw">Password</label><input id="pw" type="password" required autocomplete="current-password" placeholder="Apna password likhein">
+      <div class="err" id="lerr"></div>
+      <button class="btn" style="width:100%;margin-top:8px;padding:13px">Sign in →</button>
+    </section>
   </form>
 </div>
 
@@ -252,9 +388,14 @@ transform:translateX(-160%) skewX(-18deg);transition:transform .65s ease}
       <b>Alliance Group of Schools</b><small>School Management System</small>
     </div>
     <nav class="nav" id="nav"></nav>
+    <div class="user-chip"><span class="avatar" style="background:linear-gradient(135deg,var(--red),var(--gold))">AS</span>
+      <div><b>Alliance School</b><small>Admin account</small></div></div>
     <button class="btn alt out" data-a="logout">Sign out</button>
   </aside>
-  <main class="main" id="main"></main>
+  <div class="content">
+    <header class="topbar" id="topbar"></header>
+    <main class="main" id="main"></main>
+  </div>
 </div>
 <div id="modal"></div>
 <div id="printArea"></div>
@@ -365,6 +506,14 @@ function siblingsOf(s){
   return S.students.filter(x=>x.id!==s.id&&cnicDigits(x.fatherCnic)===c);
 }
 
+const AV_COLORS=["linear-gradient(135deg,#1d407c,#10295a)","linear-gradient(135deg,#c81e3a,#a81530)",
+"linear-gradient(135deg,#f2b544,#d98a16)","linear-gradient(135deg,#0a8a66,#075e4a)","linear-gradient(135deg,#7c3aed,#5b2ea6)"];
+function avatar(name){
+  const n=String(name||"?").trim(),parts=n.split(/\s+/).filter(Boolean);
+  const ini=((parts[0]?.[0]||"?")+(parts[1]?.[0]||"")).toUpperCase();
+  let sum=0;for(const ch of n)sum+=ch.charCodeAt(0);
+  return `<span class="avatar" style="background:${AV_COLORS[sum%AV_COLORS.length]}">${esc(ini)}</span>`;
+}
 let lastView=null;
 function animateCounters(root){
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -381,10 +530,23 @@ function animateCounters(root){
     },delay);
   });
 }
+const TITLES={dash:["Dashboard","School ki aaj ki mukammal jhalak"],
+students:["Students","Admissions, siblings aur student records"],
+fees:["Fees & Vouchers","Monthly vouchers, collection aur pending fees"],
+settings:["Settings","Fee defaults, classes aur sections"]};
 function render(){
-  $("#nav").innerHTML=[["dash","🏠 Dashboard"],["students","👨‍🎓 Students"],["fees","💰 Fees & Vouchers"],["settings","⚙️ Settings"]]
-    .map(([k,n])=>`<button data-a="nav" data-id="${k}" class="${S.view===k?"on":""}">${n}</button>`).join("")
-    +["🧾 Expenses","👩‍🏫 Staff & Salaries"].map(n=>`<button class="soon" disabled>${n} (soon)</button>`).join("");
+  $("#nav").innerHTML=`<div class="nav-label">MAIN MENU</div>`
+    +[["dash","🏠","Dashboard"],["students","👨‍🎓","Students"],["fees","💰","Fees & Vouchers"],["settings","⚙️","Settings"]]
+    .map(([k,i,n])=>`<button data-a="nav" data-id="${k}" class="${S.view===k?"on":""}"><span class="ni">${i}</span><span>${n}</span></button>`).join("")
+    +`<div class="nav-label">COMING SOON</div>`
+    +[["🧾","Expenses"],["👩‍🏫","Staff & Salaries"],["📝","Exams & Results"]]
+    .map(([i,n])=>`<button class="soon" disabled><span class="ni">${i}</span><span>${n}</span></button>`).join("");
+  const[t,sub]=TITLES[S.view]||TITLES.dash;
+  const todayLabel=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  $("#topbar").innerHTML=`<div><h1>${t}</h1><p>${sub}</p></div>
+    <div class="top-actions"><span class="date-chip">📅 ${todayLabel}</span>
+    <button class="btn alt" data-a="nav" data-id="fees">💰 Fees</button>
+    <button class="btn" data-a="add">+ New admission</button></div>`;
   const mainEl=$("#main"),changed=S.view!==lastView;
   mainEl.classList.toggle("view-anim",changed);lastView=S.view;
   mainEl.innerHTML=({dash:vDash,students:vStudents,fees:vFees,settings:vSettings})[S.view]();
@@ -397,24 +559,60 @@ function vDash(){
   const cnt=c=>a.filter(s=>s.class===c).length,mx=Math.max(1,...S.classes.map(cnt));
   const mv=S.vouchers.filter(v=>v.month===m);
   const billed=mv.reduce((x,v)=>x+num(v.total),0),collected=mv.reduce((x,v)=>x+num(v.paidAmount),0);
-  const h=new Date().getHours(),g=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+  const pending=billed-collected,balCount=mv.filter(v=>balance(v)>0).length;
+  const pct=billed>0?Math.round(collected/billed*100):0;
+  const hr=new Date().getHours(),g=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
   const d=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  return `<div class="hero"><div><h2>${g}, Alliance School</h2><span>${d}</span></div>
-    <div class="qa"><button class="btn" data-a="add">+ New admission</button><button class="btn alt" data-a="nav" data-id="fees">Fees &amp; vouchers</button></div></div>
-  <div class="stats">
-    <div class="stat"><i class="ic">👨‍🎓</i><div><b data-count="${a.length}">${a.length}</b><span>Active students</span></div></div>
-    <div class="stat r"><i class="ic">🆕</i><div><b data-count="${neu}">${neu}</b><span>New admissions this month</span></div></div>
-    <div class="stat"><i class="ic">💰</i><div><b ${S.feesLoaded?`data-count="${collected}" data-rs="1"`:""}>${S.feesLoaded?rs(collected):"…"}</b><span>Fees collected (${monthLabel(m)})</span></div></div>
-    <div class="stat r"><i class="ic">🧾</i><div><b ${S.feesLoaded?`data-count="${billed-collected}" data-rs="1"`:""}>${S.feesLoaded?rs(billed-collected):"…"}</b><span>Fees pending (${monthLabel(m)})</span></div></div>
-    <div class="stat"><i class="ic">👋</i><div><b data-count="${left}">${left}</b><span>Left school</span></div></div>
-    <div class="stat r"><i class="ic">🏫</i><div><b data-count="${S.classes.length}">${S.classes.length}</b><span>Classes</span></div></div>
+  const recent=[...a].sort((x,y)=>String(y.admDate||"").localeCompare(String(x.admDate||""))||(x.name||"").localeCompare(y.name||"")).slice(0,5);
+  return `<section class="welcome"><div><h2>${g}, Alliance School 👋</h2>
+    <p>${d} · ${a.length} active students${S.feesLoaded?` · ${monthLabel(m)} ki fees ka ${pct}% collect ho chuka hai`:" · Fees load ho rahi hain…"}</p></div>
+    <div class="qa"><button class="btn" data-a="add">+ New admission</button>
+    <button class="btn alt" data-a="nav" data-id="fees">Fees &amp; vouchers</button></div></section>
+
+  <div class="kpis">
+    <div class="kpi"><div class="krow"><i class="ic">👨‍🎓</i><span class="kchip">${S.classes.length} classes</span></div>
+      <b data-count="${a.length}">${a.length}</b><span>Active students</span><small>${left} student(s) left school</small></div>
+    <div class="kpi r"><div class="krow"><i class="ic">🆕</i><span class="kchip">${monthLabel(m)}</span></div>
+      <b data-count="${neu}">${neu}</b><span>New admissions</span><small>Is mahine ke naye students</small></div>
+    <div class="kpi"><div class="krow"><i class="ic">💰</i><span class="kchip">${S.feesLoaded?pct+"% collected":"…"}</span></div>
+      <b ${S.feesLoaded?`data-count="${collected}" data-rs="1"`:""}>${S.feesLoaded?rs(collected):"…"}</b><span>Fees collected</span>
+      <small>${S.feesLoaded?"Kul billed "+rs(billed):"Fees load ho rahi hain"}</small></div>
+    <div class="kpi r"><div class="krow"><i class="ic">🧾</i><span class="kchip">${balCount} balance</span></div>
+      <b ${S.feesLoaded?`data-count="${pending}" data-rs="1"`:""}>${S.feesLoaded?rs(pending):"…"}</b><span>Fees pending</span>
+      <small>${balCount} voucher(s) ka balance baqi hai</small></div>
   </div>
-  <div class="card"><h3>Students per class</h3>
-  ${S.classes.map(c=>`<div class="bar"><span>${esc(c)}</span><div><i style="width:${cnt(c)/mx*100}%"></i></div><b>${cnt(c)}</b></div>`).join("")}
+
+  <div class="grid2">
+    <section class="panel"><div class="panel-head"><h3>👨‍🎓 Students per class</h3><span>${a.length} active students</span></div>
+      ${S.classes.map(c=>`<div class="bar"><span>${esc(c)}</span><div><i style="width:${cnt(c)/mx*100}%"></i></div><b>${cnt(c)}</b></div>`).join("")}
+    </section>
+    <section class="panel"><div class="panel-head"><h3>💰 Fees overview</h3><span>${monthLabel(m)}</span></div>
+      <div class="ring-wrap">
+        <div class="ring" style="--p:${pct}"><div class="ring-in"><div><b>${S.feesLoaded?pct+"%":"…"}</b><span>COLLECTED</span></div></div></div>
+        <div class="legend">
+          <div><span>Total billed</span><b>${S.feesLoaded?rs(billed):"…"}</b></div>
+          <div><span>Collected</span><b>${S.feesLoaded?rs(collected):"…"}</b></div>
+          <div><span>Pending</span><b>${S.feesLoaded?rs(pending):"…"}</b></div>
+          <div><span>Balance walay vouchers</span><b>${balCount}</b></div>
+        </div>
+      </div>
+      <button class="btn navy" data-a="nav" data-id="fees" style="margin-top:16px">Fees &amp; vouchers kholein</button>
+    </section>
   </div>
-  <div class="card"><h3>Coming next</h3><div class="tiles">
-  ${[["🧾","Expenses"],["👩‍🏫","Staff & salaries"],["📝","Exams & results"]].map(([i,n])=>`<div class="tile">${i}<b>${n}</b><em>Coming soon</em></div>`).join("")}
-  </div></div>`;
+
+  <div class="grid2b">
+    <section class="panel"><div class="panel-head"><h3>🆕 Recent admissions</h3>
+      <button class="btn alt sm" data-a="nav" data-id="students">Sab students</button></div>
+      ${recent.map(s=>`<div class="recent-row">${avatar(s.name)}
+        <div><b>${esc(s.name)}</b><small>${esc(s.class)} · ID ${esc(s.admNo)} · Father: ${esc(s.father)}</small></div>
+        <span class="when">${esc(dateLabel(s.admDate))}</span></div>`).join("")
+        ||`<div class="empty">Abhi koi student add nahi hua.<br><button class="btn" data-a="add" style="margin-top:12px">+ Pehla student add karein</button></div>`}
+    </section>
+    <section class="panel"><div class="panel-head"><h3>🚀 Coming next</h3><span>Agli updates</span></div>
+      ${[["🧾","Expenses","School ke rozana kharchay"],["👩‍🏫","Staff & salaries","Teachers aur staff ka record"],["📝","Exams & results","Marks, grades aur report cards"]]
+        .map(([i,n,sub])=>`<div class="module-row"><i class="ic">${i}</i><div><b>${n}</b><small>${sub}</small></div><span class="tag w">Coming soon</span></div>`).join("")}
+    </section>
+  </div>`;
 }
 
 function vStudents(){
@@ -422,23 +620,33 @@ function vStudents(){
   let list=S.students.filter(s=>(S.showLeft||s.status!=="left")&&(S.cls==="All"||s.class===S.cls)
     &&(!q||[s.name,s.father,s.fatherCnic,s.admNo,s.phone].some(x=>String(x||"").toLowerCase().includes(q))));
   list.sort((a,b)=>order(a.class)-order(b.class)||(a.name||"").localeCompare(b.name||""));
-  return `<div class="top"><h2>Students <small style="color:var(--mu);font-weight:400">(${list.length})</small></h2>
-    <div style="display:flex;gap:8px"><button class="btn alt" data-a="csv">Export CSV</button><button class="btn" data-a="add">+ New admission</button></div></div>
-  <div class="tabs">${["All",...S.classes].map(c=>`<button data-a="cls" data-id="${esc(c)}" class="${S.cls===c?"on":""}">${esc(c)}</button>`).join("")}</div>
-  <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
-    <input id="sq" placeholder="Search by name, father, CNIC, student ID or phone" value="${esc(S.q)}" style="max-width:380px">
-    <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="sl" ${S.showLeft?"checked":""} style="width:auto"> Show left students</label></div>
-  <div class="tw"><table><thead><tr><th>Student ID</th><th>Name</th><th>Father</th><th>Siblings</th><th>Class</th><th>Phone</th><th>Monthly Fee</th><th>One-time Charges</th><th>Status</th><th></th></tr></thead><tbody>
-  ${list.map(s=>{const u=unpaidOneTime(s),sib=siblingsOf(s).length;return `<tr class="${s.status==="left"?"left":""}"><td>${esc(s.admNo)}</td><td>${esc(s.name)}</td><td>${esc(s.father)}${s.fatherCnic?`<br><span class="muted">${esc(formatCnic(s.fatherCnic))}</span>`:""}</td>
-    <td>${sib?`<button class="btn alt sm" data-a="siblings" data-id="${s.id}">${sib} sibling${sib>1?"s":""}</button>`:`<span class="muted">—</span>`}</td>
-    <td>${esc(s.class)}${s.section?" - "+esc(s.section):""}</td><td>${esc(s.phone)}</td><td>${rs(feeOf(s).monthly)}</td>
+  const shownActive=list.filter(s=>s.status!=="left").length,shownLeft=list.length-shownActive;
+  return `<div class="toolbar">
+    <div class="toolbar-row">
+      <div class="search-wrap"><span>🔎</span><input id="sq" placeholder="Search by name, father, CNIC, student ID or phone" value="${esc(S.q)}"></div>
+      <label style="margin:0;display:flex;gap:7px;align-items:center;font-weight:600"><input type="checkbox" id="sl" ${S.showLeft?"checked":""} style="width:auto"> Show left students</label>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn alt" data-a="csv">⬇ Export CSV</button><button class="btn" data-a="add">+ New admission</button></div>
+    </div>
+    <div class="toolbar-row" style="margin-top:13px">
+      <div class="chips"><span class="chip">👨‍🎓 ${list.length} shown</span><span class="chip">✓ ${shownActive} active</span>
+      ${shownLeft?`<span class="chip red">👋 ${shownLeft} left</span>`:""}<span class="chip">🏫 ${S.cls==="All"?"All classes":esc(S.cls)}</span></div>
+    </div>
+    <div class="tabs">${["All",...S.classes].map(c=>`<button data-a="cls" data-id="${esc(c)}" class="${S.cls===c?"on":""}">${esc(c)}</button>`).join("")}</div>
+  </div>
+  <div class="tw"><table><thead><tr><th>Student</th><th>Father</th><th>Siblings</th><th>Class</th><th>Phone</th><th>Monthly Fee</th><th>One-time Charges</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  ${list.map(s=>{const u=unpaidOneTime(s),sib=siblingsOf(s).length;return `<tr class="${s.status==="left"?"left":""}">
+    <td><div class="stu-cell">${avatar(s.name)}<div><b>${esc(s.name)}</b><small>Student ID ${esc(s.admNo)}</small></div></div></td>
+    <td><b style="color:var(--navy)">${esc(s.father)}</b>${s.fatherCnic?`<br><span class="muted">${esc(formatCnic(s.fatherCnic))}</span>`:""}</td>
+    <td>${sib?`<button class="btn alt sm" data-a="siblings" data-id="${s.id}">👨‍👩‍👧 ${sib} sibling${sib>1?"s":""}</button>`:`<span class="muted">—</span>`}</td>
+    <td><span class="class-pill">${esc(s.class)}${s.section?" - "+esc(s.section):""}</span></td><td>${esc(s.phone)}</td><td><b>${rs(feeOf(s).monthly)}</b></td>
     <td>${u?`<span class="tag w">${u} unpaid</span>`:`<span class="tag">All paid</span>`}</td>
     <td><span class="tag ${s.status==="left"?"l":""}">${s.status==="left"?"Left":"Active"}</span></td>
-    <td style="white-space:nowrap"><button class="btn alt sm" data-a="edit" data-id="${s.id}">Edit</button>
-    <button class="btn alt sm" data-a="toggle" data-id="${s.id}">${s.status==="left"?"Re-admit":"Mark left"}</button>
-    <button class="btn alt sm" data-a="addsibling" data-id="${s.id}">Add sibling</button>
-    <button class="btn danger sm" data-a="delete" data-id="${s.id}">Delete</button></td></tr>`}).join("")
-    ||`<tr><td colspan="10" class="empty">No students here yet. Click "New admission" to add the first one.</td></tr>`}
+    <td><div class="actions"><button class="btn alt sm" data-a="edit" data-id="${s.id}">✏️ Edit</button>
+    <button class="btn alt sm" data-a="toggle" data-id="${s.id}">${s.status==="left"?"↩ Re-admit":"👋 Mark left"}</button>
+    <button class="btn alt sm" data-a="addsibling" data-id="${s.id}">+ Sibling</button>
+    <button class="btn danger sm" data-a="delete" data-id="${s.id}">🗑 Delete</button></div></td></tr>`}).join("")
+    ||`<tr><td colspan="9" class="empty">No students here yet. Click "New admission" to add the first one.</td></tr>`}
   </tbody></table></div>`;
 }
 
@@ -461,50 +669,61 @@ function feeRows(){
 const monthVouchers=()=>feeRows().map(r=>r.v).filter(Boolean);
 
 function vFees(){
-  if(!S.feesLoaded)return `<div class="top"><h2>Fees &amp; Vouchers</h2></div>
-    <div class="card" style="text-align:center;padding:40px 16px"><div class="spin"></div><b style="color:var(--navy)">Fees load ho rahi hain…</b></div>`;
+  if(!S.feesLoaded)return `<div class="panel" style="text-align:center;padding:48px 16px"><div class="spin"></div><b style="color:var(--navy)">Fees load ho rahi hain…</b></div>`;
   const list=feeRows(),all=S.vouchers.filter(v=>v.month===S.feeMonth);
   const billed=all.reduce((x,v)=>x+num(v.total),0),collected=all.reduce((x,v)=>x+num(v.paidAmount),0);
   const pendingCount=all.filter(v=>balance(v)>0).length;
   const notGen=active().filter(s=>!all.some(v=>v.studentDocId===s.id)).length;
   const due=S.feeMonths[S.feeMonth]?.dueDate||"";
-  return `<div class="top"><h2>Fees &amp; Vouchers</h2>
-    <button class="btn navy" data-a="printall">🖨 Print vouchers (${monthVouchers().length})</button></div>
-  <div class="card"><div class="controls">
+  const pct=billed>0?Math.round(collected/billed*100):0;
+  return `<div class="toolbar"><div class="controls">
     <div><label>Month</label><input type="month" id="fmonth" value="${esc(S.feeMonth)}"></div>
     <div><label>Due date for ${esc(monthLabel(S.feeMonth))}</label><input type="date" id="fdue" value="${esc(due)}"></div>
     <button class="btn alt" data-a="savedue">Save due date</button>
     <button class="btn" data-a="genvouchers">Generate vouchers for ${esc(monthLabel(S.feeMonth))}</button>
+    <button class="btn navy" data-a="printall" style="margin-left:auto">🖨 Print vouchers (${monthVouchers().length})</button>
   </div>
   <p style="color:var(--mu);font-size:13px;margin:12px 0 0">Student add hotay hi us ka naam neeche list mein aa jata hai. Voucher banane ke liye due date set karke "Generate vouchers" dabayein, ya kisi ek student ke saamne "Generate voucher" dabayein. Jis ka voucher is mahine ka pehle se bana hai, us ka dobara nahi banega. <b>Siblings ka print ek hi combined voucher hoga</b> (sab bachon ke naam aur kul fees ek voucher par), lekin neeche list mein har bacha alag rahega taake kis ki fee aayi aur kis ki nahi, ye alag alag check ho sakay.${notGen?` <b>${notGen} student(s) ke voucher abhi generate nahi hue.</b>`:""}</p></div>
-  <div class="stats">
-    <div class="stat"><i class="ic">🧾</i><div><b data-count="${billed}" data-rs="1">${rs(billed)}</b><span>Total billed (${esc(monthLabel(S.feeMonth))})</span></div></div>
-    <div class="stat r"><i class="ic">💰</i><div><b data-count="${collected}" data-rs="1">${rs(collected)}</b><span>Collected</span></div></div>
-    <div class="stat"><i class="ic">⏳</i><div><b data-count="${billed-collected}" data-rs="1">${rs(billed-collected)}</b><span>Pending</span></div></div>
-    <div class="stat r"><i class="ic">👨‍🎓</i><div><b>${pendingCount} / ${all.length}</b><span>Students with balance</span></div></div>
+  <div class="kpis">
+    <div class="kpi"><div class="krow"><i class="ic">🧾</i><span class="kchip">${esc(monthLabel(S.feeMonth))}</span></div>
+      <b data-count="${billed}" data-rs="1">${rs(billed)}</b><span>Total billed</span><small>${all.length} voucher(s) generate hue</small></div>
+    <div class="kpi r"><div class="krow"><i class="ic">💰</i><span class="kchip">${pct}%</span></div>
+      <b data-count="${collected}" data-rs="1">${rs(collected)}</b><span>Collected</span><small>Ab tak wasool shuda fees</small></div>
+    <div class="kpi"><div class="krow"><i class="ic">⏳</i><span class="kchip">${100-pct}% baqi</span></div>
+      <b data-count="${billed-collected}" data-rs="1">${rs(billed-collected)}</b><span>Pending</span><small>Wasooli ke liye baqi raqam</small></div>
+    <div class="kpi r"><div class="krow"><i class="ic">👨‍🎓</i><span class="kchip">Balance</span></div>
+      <b>${pendingCount} / ${all.length}</b><span>Students with balance</span><small>${notGen} voucher(s) abhi generate nahi hue</small></div>
   </div>
-  <div class="tabs">${["All",...S.classes].map(c=>`<button data-a="feecls" data-id="${esc(c)}" class="${S.feeCls===c?"on":""}">${esc(c)}</button>`).join("")}</div>
-  <div style="margin-bottom:12px"><input id="fq" placeholder="Search by name, father, CNIC or student ID" value="${esc(S.feeQ)}" style="max-width:380px"></div>
-  <div class="tw"><table><thead><tr><th>Student ID</th><th>Name</th><th>Class</th><th>Due Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody>
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <div class="search-wrap"><span>🔎</span><input id="fq" placeholder="Search by name, father, CNIC or student ID" value="${esc(S.feeQ)}"></div>
+      <div class="chips"><span class="chip">💰 ${pct}% collected</span><span class="chip red">⏳ ${rs(billed-collected)} pending</span></div>
+    </div>
+    <div class="fee-progress" style="margin-top:14px"><i style="width:${pct}%"></i></div>
+    <div class="tabs">${["All",...S.classes].map(c=>`<button data-a="feecls" data-id="${esc(c)}" class="${S.feeCls===c?"on":""}">${esc(c)}</button>`).join("")}</div>
+  </div>
+  <div class="tw"><table><thead><tr><th>Student</th><th>Class</th><th>Due Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody>
   ${list.map(r=>{
     const v=r.v,total=v?num(v.total):itemsTotal(voucherItems(r.s,S.feeMonth)),
       paid=v?num(v.paidAmount):0,bal=total-paid,st=v?vStatus(v):"Not generated";
-    return `<tr><td>${esc(r.studentId)}</td><td>${esc(r.name)}</td><td>${esc(r.class)}</td>
-    <td>${esc(dateLabel(v?v.dueDate:due))}</td><td>${rs(total)}</td><td>${rs(paid)}</td><td><b>${rs(bal)}</b></td>
+    return `<tr>
+    <td><div class="stu-cell">${avatar(r.name)}<div><b>${esc(r.name)}</b><small>Student ID ${esc(r.studentId)} · Father: ${esc(r.father)}</small></div></div></td>
+    <td><span class="class-pill">${esc(r.class)}</span></td>
+    <td>${esc(dateLabel(v?v.dueDate:due))}</td><td>${rs(total)}</td><td>${rs(paid)}</td><td><b style="color:${bal>0?"var(--red)":"var(--ok)"}">${rs(bal)}</b></td>
     <td><span class="tag ${st==="Paid"?"":st==="Unpaid"?"l":"w"}">${st}</span></td>
-    <td style="white-space:nowrap">${v
-      ?`<button class="btn alt sm" data-a="printone" data-id="${v.id}">Print</button>
-        ${bal>0?`<button class="btn sm" data-a="collect" data-id="${v.id}">Collect fee</button>`:""}`
-      :`<button class="btn sm" data-a="genone" data-id="${r.s.id}">Generate voucher</button>`}</td></tr>`}).join("")
-    ||`<tr><td colspan="9" class="empty">Abhi koi student nahi hai. Pehle Students mein jaa kar student add karein, us ka naam yahan khud aa jayega.</td></tr>`}
+    <td><div class="actions">${v
+      ?`<button class="btn alt sm" data-a="printone" data-id="${v.id}">🖨 Print</button>
+        ${bal>0?`<button class="btn sm" data-a="collect" data-id="${v.id}">💰 Collect fee</button>`:""}`
+      :`<button class="btn sm" data-a="genone" data-id="${r.s.id}">Generate voucher</button>`}</div></td></tr>`}).join("")
+    ||`<tr><td colspan="8" class="empty">Abhi koi student nahi hai. Pehle Students mein jaa kar student add karein, us ka naam yahan khud aa jayega.</td></tr>`}
   </tbody></table></div>`;
 }
 
 function vSettings(){
   const f=S.feeDefaults;
   const feeInput=(id,label,v)=>`<div><label>${label}</label><input type="number" min="0" id="${id}" value="${esc(v)}"></div>`;
-  return `<div class="top"><h2>Settings</h2></div>
-  <div class="card" style="max-width:560px"><h3>Fee defaults for new admissions</h3>
+  return `<div class="settings-grid">
+  <div class="card"><h3>💰 Fee defaults for new admissions</h3>
     <p style="color:var(--mu);font-size:13px;margin-top:0">Ye amounts naye student ke form mein khud aa jayenge. Kisi student ki fee alag ho to us ke form mein badal sakte hain; purane students par is ka asar nahi hoga.</p>
     <div class="g2">
       ${feeInput("fd_monthly","Monthly Fee (Rs)",f.monthly)}
@@ -514,13 +733,13 @@ function vSettings(){
       ${feeInput("fd_stationery","Stationery Charges (Rs) — Play Group, Nursery, Prep only",f.stationery)}
     </div>
     <button class="btn" data-a="savefeeset" style="margin-top:14px">Save fee defaults</button></div>
-  <div class="card" style="max-width:560px"><h3>Classes and sections</h3>
+  <div class="card"><h3>🏫 Classes and sections</h3>
     <label>Classes (one per line, lowest class first)</label>
     <textarea id="sc" rows="14">${esc(S.classes.join("\n"))}</textarea>
     <label>Sections (comma separated, leave empty if none)</label>
     <input id="ss" value="${esc(S.sections.join(", "))}" placeholder="A, B">
     <p style="color:var(--mu);font-size:13px">Renaming a class here does not rename it for students already admitted. Add new classes at the end of the list.</p>
-    <button class="btn" data-a="saveset">Save settings</button></div>`;
+    <button class="btn" data-a="saveset">Save settings</button></div></div>`;
 }
 
 function form(s={}){
