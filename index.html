@@ -324,6 +324,18 @@ transform:translateX(-160%) skewX(-18deg);transition:transform .65s ease}
 .nav button:hover{transform:translateX(5px)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+/* Smoothness pass (2026-12-17): remove costly blur/infinite animations */
+body{background:linear-gradient(180deg,#e7edf7,var(--bg) 340px)}
+.topbar{background:#eef1f7;backdrop-filter:none;-webkit-backdrop-filter:none}
+.modal{background:rgba(9,22,48,.66);backdrop-filter:none;-webkit-backdrop-filter:none;overscroll-behavior:contain}
+.modal form{overscroll-behavior:contain;scrollbar-gutter:stable;box-shadow:0 18px 44px rgba(0,0,0,.28)}
+.login .logos img,.brand .badge{animation:none}
+.stat,.card,.tile,.kpi{transition:transform .18s ease}
+.panel,.toolbar,.tw{content-visibility:auto;contain-intrinsic-size:auto 260px}
+.clock-chip{background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;border-color:transparent;
+font-variant-numeric:tabular-nums;min-width:128px;text-align:center}
+@media(max-width:760px){.clock-chip{display:inline-block;min-width:0}}
+
 /* ===== Fee voucher printing: siblings combined, school + student copies ===== */
 @page{size:A4 portrait;margin:8mm}
 @media print{
@@ -515,6 +527,13 @@ function avatar(name){
   return `<span class="avatar" style="background:${AV_COLORS[sum%AV_COLORS.length]}">${esc(ini)}</span>`;
 }
 let lastView=null;
+let clockTimer=null;
+function tickClock(){
+  const el=document.getElementById("clockChip");
+  if(el)el.textContent="🕐 "+new Date().toLocaleTimeString("en-PK",
+    {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
+}
+function startClock(){tickClock();if(clockTimer)clearInterval(clockTimer);clockTimer=setInterval(tickClock,1000);}
 function animateCounters(root){
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   root.querySelectorAll("[data-count]").forEach((el,i)=>{
@@ -535,6 +554,8 @@ students:["Students","Admissions, siblings aur student records"],
 fees:["Fees & Vouchers","Monthly vouchers, collection aur pending fees"],
 settings:["Settings","Fee defaults, classes aur sections"]};
 function render(){
+  const changed=S.view!==lastView;
+  if(changed||!$("#nav").innerHTML){
   $("#nav").innerHTML=`<div class="nav-label">MAIN MENU</div>`
     +[["dash","🏠","Dashboard"],["students","👨‍🎓","Students"],["fees","💰","Fees & Vouchers"],["settings","⚙️","Settings"]]
     .map(([k,i,n])=>`<button data-a="nav" data-id="${k}" class="${S.view===k?"on":""}"><span class="ni">${i}</span><span>${n}</span></button>`).join("")
@@ -545,9 +566,12 @@ function render(){
   const todayLabel=new Date().toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
   $("#topbar").innerHTML=`<div><h1>${t}</h1><p>${sub}</p></div>
     <div class="top-actions"><span class="date-chip">📅 ${todayLabel}</span>
+    <span class="date-chip clock-chip" id="clockChip">🕐 --:--:--</span>
     <button class="btn alt" data-a="nav" data-id="fees">💰 Fees</button>
     <button class="btn" data-a="add">+ New admission</button></div>`;
-  const mainEl=$("#main"),changed=S.view!==lastView;
+  startClock();
+  }
+  const mainEl=$("#main");
   mainEl.classList.toggle("view-anim",changed);lastView=S.view;
   mainEl.innerHTML=({dash:vDash,students:vStudents,fees:vFees,settings:vSettings})[S.view]();
   if(changed)animateCounters(mainEl);
@@ -562,10 +586,8 @@ function vDash(){
   const pending=billed-collected,balCount=mv.filter(v=>balance(v)>0).length;
   const pct=billed>0?Math.round(collected/billed*100):0;
   const hr=new Date().getHours(),g=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
-  const d=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const recent=[...a].sort((x,y)=>String(y.admDate||"").localeCompare(String(x.admDate||""))||(x.name||"").localeCompare(y.name||"")).slice(0,5);
-  return `<section class="welcome"><div><h2>${g}, Alliance School 👋</h2>
-    <p>${d} · ${a.length} active students${S.feesLoaded?` · ${monthLabel(m)} ki fees ka ${pct}% collect ho chuka hai`:" · Fees load ho rahi hain…"}</p></div>
+  return `<section class="welcome"><div><h2>${g}, Alliance School 👋</h2></div>
     <div class="qa"><button class="btn" data-a="add">+ New admission</button>
     <button class="btn alt" data-a="nav" data-id="fees">Fees &amp; vouchers</button></div></section>
 
@@ -621,6 +643,9 @@ function vStudents(){
     &&(!q||[s.name,s.father,s.fatherCnic,s.admNo,s.phone].some(x=>String(x||"").toLowerCase().includes(q))));
   list.sort((a,b)=>order(a.class)-order(b.class)||(a.name||"").localeCompare(b.name||""));
   const shownActive=list.filter(s=>s.status!=="left").length,shownLeft=list.length-shownActive;
+  const sibCounts=new Map();
+  for(const x of S.students){const c=cnicDigits(x.fatherCnic);
+    if(c.length===13)sibCounts.set(c,(sibCounts.get(c)||0)+1);}
   return `<div class="toolbar">
     <div class="toolbar-row">
       <div class="search-wrap"><span>🔎</span><input id="sq" placeholder="Search by name, father, CNIC, student ID or phone" value="${esc(S.q)}"></div>
@@ -635,7 +660,8 @@ function vStudents(){
     <div class="tabs">${["All",...S.classes].map(c=>`<button data-a="cls" data-id="${esc(c)}" class="${S.cls===c?"on":""}">${esc(c)}</button>`).join("")}</div>
   </div>
   <div class="tw"><table><thead><tr><th>Student</th><th>Father</th><th>Siblings</th><th>Class</th><th>Phone</th><th>Monthly Fee</th><th>One-time Charges</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-  ${list.map(s=>{const u=unpaidOneTime(s),sib=siblingsOf(s).length;return `<tr class="${s.status==="left"?"left":""}">
+  ${list.map(s=>{const u=unpaidOneTime(s),_c=cnicDigits(s.fatherCnic),
+    sib=_c.length===13?(sibCounts.get(_c)||1)-1:0;return `<tr class="${s.status==="left"?"left":""}">
     <td><div class="stu-cell">${avatar(s.name)}<div><b>${esc(s.name)}</b><small>Student ID ${esc(s.admNo)}</small></div></div></td>
     <td><b style="color:var(--navy)">${esc(s.father)}</b>${s.fatherCnic?`<br><span class="muted">${esc(formatCnic(s.fatherCnic))}</span>`:""}</td>
     <td>${sib?`<button class="btn alt sm" data-a="siblings" data-id="${s.id}">👨‍👩‍👧 ${sib} sibling${sib>1?"s":""}</button>`:`<span class="muted">—</span>`}</td>
@@ -996,11 +1022,18 @@ Phir bhi print karein?`))return;
   window.print();
 }
 
+let searchTimer=null;
 document.addEventListener("input",e=>{
   if(e.target.id==="sq"||e.target.id==="fq"){
-    const key=e.target.id==="sq"?"q":"feeQ",p=e.target.selectionStart;
-    S[key]=e.target.value;render();
-    const i=document.getElementById(e.target.id);i.focus();i.setSelectionRange(p,p);
+    const key=e.target.id==="sq"?"q":"feeQ",id=e.target.id;
+    S[key]=e.target.value;
+    clearTimeout(searchTimer);
+    searchTimer=setTimeout(()=>{
+      const cur=document.getElementById(id),p=cur?cur.selectionStart:0;
+      render();
+      const i=document.getElementById(id);
+      if(i){i.focus();try{i.setSelectionRange(p,p)}catch(err){}}
+    },140);
   }
 });
 document.addEventListener("change",e=>{
