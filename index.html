@@ -6,25 +6,32 @@
 <title>Alliance School Management</title>
 <link rel="icon" href="logo.png">
 <style>
-:root{--navy:#13264a;--navy2:#1c3768;--red:#b01c36;--bg:#f2f4f8;--card:#fff;--tx:#18212f;--mu:#667286;--bd:#dce1ea;--ok:#1d7a4d}
+:root{--navy:#13264a;--navy2:#1c3768;--red:#b01c36;--bg:#f2f4f8;--card:#fff;--tx:#18212f;--mu:#667286;--bd:#dce1ea;--ok:#1d7a4d;--warn:#9a6a00}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:15px}
 button,input,select,textarea{font:inherit}
 .hide{display:none!important}
 .login{min-height:100vh;display:grid;place-items:center;background:var(--navy)}
-.login form{background:#fff;padding:34px 32px;border-radius:6px;width:min(380px,92vw);border-top:5px solid var(--red)}
-.login h1{margin:0 0 4px;font-size:22px;color:var(--navy)}
-.login p{margin:0 0 20px;color:var(--mu)}
+.login form{background:#fff;padding:30px 32px;border-radius:6px;width:min(400px,92vw);border-top:5px solid var(--red)}
+.logos{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:10px}
+.logos img{height:86px;width:auto;max-width:44%;object-fit:contain}
+.login h1{margin:0 0 4px;font-size:22px;color:var(--navy);text-align:center}
+.login p{margin:0 0 20px;color:var(--mu);text-align:center}
 label{display:block;font-size:13px;color:var(--mu);margin:12px 0 4px}
 input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:4px;background:#fff;color:var(--tx)}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--red);outline-offset:1px}
 .btn{background:var(--red);color:#fff;border:0;padding:9px 16px;border-radius:4px;cursor:pointer;font-weight:600}
 .btn.alt{background:#fff;color:var(--navy);border:1px solid var(--bd)}
+.btn.navy{background:var(--navy)}
 .btn.sm{padding:4px 10px;font-size:13px}
 .err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
 .app{display:flex;min-height:100vh}
-.side{width:224px;background:var(--navy);color:#fff;padding:18px 0;flex:none;display:flex;flex-direction:column}
-.brand{padding:0 20px 18px;font-weight:700;font-size:17px;line-height:1.25;border-bottom:1px solid #ffffff22}
+.side{width:228px;background:var(--navy);color:#fff;padding:18px 0;flex:none;display:flex;flex-direction:column}
+.brand{padding:0 18px 16px;border-bottom:1px solid #ffffff22;text-align:center}
+.brand .logos{gap:10px;margin-bottom:8px}
+.badge{background:#fff;border-radius:8px;padding:5px;display:grid;place-items:center}
+.badge img{height:52px;width:auto;max-width:82px;object-fit:contain;display:block}
+.brand b{font-size:15px;line-height:1.25;display:block}
 .brand small{display:block;font-weight:400;opacity:.7;font-size:12px;margin-top:3px}
 .nav{margin-top:12px;flex:1}
 .nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#cdd6e8;padding:11px 20px;cursor:pointer;border-left:4px solid transparent}
@@ -35,60 +42,86 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px;flex-wrap:wrap}
 h2{margin:0;font-size:22px;color:var(--navy)}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
-.stat{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--navy);padding:14px 16px}
+.stat{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--navy);padding:14px 16px;display:flex;align-items:center;gap:14px}
 .stat.r{border-left-color:var(--red)}
-.stat b{display:block;font-size:30px;color:var(--navy)}
+.stat b{display:block;font-size:26px;color:var(--navy)}
 .stat span{color:var(--mu);font-size:13px}
+.ic{font-style:normal;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#e6ebf5;flex:none}
+.stat.r .ic{background:#f8e3e7}
 .card{background:var(--card);border:1px solid var(--bd);padding:16px;margin-bottom:18px}
 .card h3{margin:0 0 12px;font-size:16px;color:var(--navy)}
-.bar{display:grid;grid-template-columns:110px 1fr 36px;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.bar{display:grid;grid-template-columns:130px 1fr 36px;align-items:center;gap:10px;margin:6px 0;font-size:14px}
 .bar i{display:block;height:12px;background:var(--navy);min-width:2px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .tabs button{border:1px solid var(--bd);background:#fff;padding:5px 12px;border-radius:14px;cursor:pointer;font-size:13px}
 .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .tw{overflow-x:auto;background:#fff;border:1px solid var(--bd)}
-table{border-collapse:collapse;width:100%;min-width:760px}
+table{border-collapse:collapse;width:100%;min-width:820px}
 th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--bd);font-size:14px}
 th{background:#eaeef5;color:var(--navy);font-weight:600}
+tbody tr:hover td{background:#f4f7fc}
 tr.left td{color:var(--mu);background:#fafafa}
-.tag{font-size:12px;padding:2px 8px;border-radius:10px;background:#e3f3ea;color:var(--ok)}
+.tag{font-size:12px;padding:2px 8px;border-radius:10px;background:#e3f3ea;color:var(--ok);white-space:nowrap}
 .tag.l{background:#f6e1e5;color:var(--red)}
+.tag.w{background:#fdf0d2;color:var(--warn)}
 .empty{padding:30px;text-align:center;color:var(--mu)}
 .modal{position:fixed;inset:0;background:#0b1630aa;display:grid;place-items:center;z-index:9;padding:12px}
-.modal form{background:#fff;width:min(620px,100%);max-height:94vh;overflow:auto;padding:22px;border-top:5px solid var(--red)}
+.modal form{background:#fff;width:min(720px,100%);max-height:94vh;overflow:auto;padding:22px;border-top:5px solid var(--red)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.g3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:0 12px;align-items:end}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
-.toast{position:fixed;bottom:18px;right:18px;background:var(--navy);color:#fff;padding:10px 16px;border-left:4px solid var(--red);z-index:20}
-
-.login form img.lg{display:block;width:150px;margin:0 auto 12px}
-.login h1,.login p{text-align:center}
-.brand{display:flex;gap:10px;align-items:center;font-size:15px}
-.badge{background:#fff;border-radius:8px;padding:4px;flex:none}.badge img{width:44px;display:block}
-.brand small{font-size:11px}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--navy);color:#fff;padding:10px 16px;border-left:4px solid var(--red);z-index:20;max-width:90vw}
 .hero{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:20px 24px;border-bottom:4px solid var(--red);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.hero h2{color:#fff}.hero span{opacity:.8;font-size:14px}.qa{display:flex;gap:8px}
+.hero h2{color:#fff}.hero span{opacity:.8;font-size:14px}.qa{display:flex;gap:8px;flex-wrap:wrap}
 .hero .btn.alt{background:transparent;color:#fff;border-color:#ffffff66}
-.stat{display:flex;align-items:center;gap:14px}
-.ic{font-style:normal;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#e6ebf5;flex:none}
-.stat.r .ic{background:#f8e3e7}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .tile{border:1px dashed var(--bd);padding:14px;text-align:center;color:var(--mu);background:#fafbfd}
 .tile b{display:block;color:var(--navy);margin:4px 0}
 .tile em{font-size:11px;color:var(--red);font-style:normal}
-tbody tr:hover td{background:#f4f7fc}
-.lgs{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:14px}
-.lgs img{height:96px;width:auto}
-.brand{flex-direction:column;align-items:stretch}
-.badge2{background:#fff;border-radius:8px;padding:8px 6px;display:flex;justify-content:space-around;align-items:center;gap:6px}
-.badge2 img{height:64px;width:auto;display:block}
-@media(max-width:760px){.app{flex-direction:column}.side{width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 0}.brand{border:0;padding:0 14px 0}.nav{display:flex;margin:0;flex:1 1 100%;order:3;overflow-x:auto}.nav button{white-space:nowrap;border-left:0;border-bottom:3px solid transparent}.nav button.on{border-bottom-color:var(--red)}.main{padding:16px 12px}.g2{grid-template-columns:1fr}}
-@media print{.side,.top .btn,.tabs{display:none}}
+.feebox{border:1px solid var(--bd);background:#fafbfd;padding:6px 14px 14px;margin-top:16px}
+.feebox h3{margin:10px 0 2px;font-size:15px;color:var(--navy)}
+.feebox p{margin:2px 0 6px;color:var(--mu);font-size:13px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.controls>div{min-width:170px}
+.controls label{margin-top:0}
+#printArea{display:none}
+@media(max-width:760px){.app{flex-direction:column}.side{width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 0}.brand{border:0;padding:0 14px;display:flex;align-items:center;gap:12px;text-align:left}.brand .logos{margin:0}.badge img{height:38px}.nav{display:flex;margin:0;flex:1 1 100%;order:3;overflow-x:auto}.nav button{white-space:nowrap;border-left:0;border-bottom:3px solid transparent}.nav button.on{border-bottom-color:var(--red)}.main{padding:16px 12px}.g2,.g3{grid-template-columns:1fr}}
+
+/* ===== Fee voucher printing: 2 students per A4 page, school + student copy = 4 vouchers ===== */
+@page{size:A4 portrait;margin:8mm}
+@media print{
+  body{background:#fff}
+  .login,.app,.modal,.toast{display:none!important}
+  #printArea{display:block}
+  .sheet{height:278mm;display:grid;grid-template-rows:1fr 1fr;page-break-after:always;break-after:page}
+  .sheet:last-child{page-break-after:auto;break-after:auto}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:5mm;padding:2.5mm 0}
+  .voucher{border:1.6px solid #13264a;padding:4mm 4.5mm;display:flex;flex-direction:column;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .vhead{display:flex;align-items:center;justify-content:space-between;gap:3mm;border-bottom:2.4px solid #b01c36;padding-bottom:2mm}
+  .vhead img{height:15mm;width:auto;max-width:27mm;object-fit:contain}
+  .vhead .vt{text-align:center;flex:1}
+  .vhead .vt b{display:block;font-size:15pt;color:#13264a;letter-spacing:.3px}
+  .vhead .vt span{font-size:8.5pt;color:#444}
+  .vcopy{display:flex;justify-content:space-between;font-size:9pt;font-weight:700;color:#b01c36;margin:2mm 0 1mm;text-transform:uppercase}
+  .vinfo{font-size:10pt;line-height:1.45}
+  .vinfo b{color:#13264a}
+  .vtable{width:100%;min-width:0;border-collapse:collapse;margin-top:2.5mm;font-size:10pt}
+  .vtable th,.vtable td{border:1px solid #b9c2d4;padding:1.6mm 2.4mm}
+  .vtable th{background:#eaeef5;color:#13264a;text-align:left}
+  .vtable td.amt,.vtable th.amt{text-align:right;white-space:nowrap}
+  .vtable tr.tot td{font-weight:800;color:#13264a;background:#f2f4f8}
+  .vfoot{margin-top:auto;padding-top:3mm;display:flex;justify-content:space-between;align-items:end;font-size:9.5pt}
+  .vfoot .due b{color:#b01c36}
+  .vfoot .sign{text-align:center;color:#444}
+  .vfoot .sign i{display:block;border-top:1px solid #666;width:34mm;margin-bottom:1mm}
+}
 </style>
 </head>
 <body>
 
 <div class="login" id="login">
-  <form id="lf"><div class="lgs"><img alt="Alliance Pre Schools" src="logo-pre.png"><img alt="Alliance Group of Schools" src="logo.png"></div>
+  <form id="lf">
+    <div class="logos"><img alt="Alliance Pre Schools" src="logo-pre.png"><img alt="Alliance Group of Schools" src="logo.png"></div>
     <h1>Alliance Group of Schools</h1>
     <p>Sign in to the school management system</p>
     <label for="em">Email</label><input id="em" type="email" required autocomplete="username">
@@ -100,18 +133,22 @@ tbody tr:hover td{background:#f4f7fc}
 
 <div class="app hide" id="app">
   <aside class="side">
-    <div class="brand"><div class="badge2"><img alt="Alliance Pre Schools" src="logo-pre.png"><img alt="Alliance Group of Schools" src="logo.png"></div><span>Alliance Group of Schools<small>School Management System</small></span></div>
+    <div class="brand">
+      <div class="logos"><span class="badge"><img alt="Alliance Pre Schools" src="logo-pre.png"></span><span class="badge"><img alt="Alliance Group of Schools" src="logo.png"></span></div>
+      <b>Alliance Group of Schools</b><small>School Management System</small>
+    </div>
     <nav class="nav" id="nav"></nav>
     <button class="btn alt out" data-a="logout">Sign out</button>
   </aside>
   <main class="main" id="main"></main>
 </div>
 <div id="modal"></div>
+<div id="printArea"></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,writeBatch} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyCKyOWYk1vG58FNs7sKC9UKG4PzCnEAFes",
@@ -124,11 +161,26 @@ const firebaseConfig={
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 
 const DEF_CLASSES=["Play Group","Nursery","Prep","Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8","Class 9","Class 10 (Matric)"];
-const S={classes:DEF_CLASSES,sections:[],students:[],view:"dash",cls:"All",q:"",showLeft:false};
+const PRE_CLASSES=["Play Group","Nursery","Prep"]; /* stationery charges only for these */
+const DEF_FEES={monthly:3000,registration:1000,admission:4000,annual:4000,stationery:4000};
+/* key, label, amount field on student, paid-flag field on student */
+const CHARGES=[
+  ["registration","Registration Fee","registrationFee","registrationPaid"],
+  ["admission","Admission Charges","admissionFee","admissionPaid"],
+  ["annual","Annual Charges","annualFee","annualPaid"],
+  ["stationery","Stationery Charges","stationeryFee","stationeryPaid"]
+];
+const thisMonth=()=>new Date().toISOString().slice(0,7);
+const S={classes:DEF_CLASSES,sections:[],students:[],vouchers:[],feeMonths:{},feeDefaults:{...DEF_FEES},
+  view:"dash",cls:"All",q:"",showLeft:false,feeMonth:thisMonth(),feeCls:"All",feeQ:""};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
-const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)};
+const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)};
+const num=(v,d=0)=>{const n=Number(v);return v===""||v==null||isNaN(n)?d:n};
+const rs=n=>"Rs "+num(n).toLocaleString("en-PK");
+const monthLabel=m=>{const[y,mo]=String(m).split("-").map(Number);return new Date(y,(mo||1)-1,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"})};
+const dateLabel=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"—";
 
 $("#lf").addEventListener("submit",async e=>{
   e.preventDefault();$("#lerr").textContent="";
@@ -145,33 +197,71 @@ onAuthStateChanged(auth,async u=>{
 
 async function load(){
   const ref=doc(db,"settings","main"),s=await getDoc(ref);
-  if(s.exists()){S.classes=s.data().classes||DEF_CLASSES;S.sections=s.data().sections||[]}
-  else await setDoc(ref,{classes:S.classes,sections:S.sections});
-  const q=await getDocs(collection(db,"students"));
-  S.students=q.docs.map(d=>({id:d.id,...d.data()}));
+  if(s.exists()){
+    S.classes=s.data().classes||DEF_CLASSES;S.sections=s.data().sections||[];
+    S.feeDefaults={...DEF_FEES,...(s.data().feeDefaults||{})};
+  }else await setDoc(ref,{classes:S.classes,sections:S.sections,feeDefaults:S.feeDefaults});
+  const [st,vo,fm]=await Promise.all([
+    getDocs(collection(db,"students")),
+    getDocs(collection(db,"vouchers")),
+    getDocs(collection(db,"feeMonths"))
+  ]);
+  S.students=st.docs.map(d=>({id:d.id,...d.data()}));
+  S.vouchers=vo.docs.map(d=>({id:d.id,...d.data()}));
+  S.feeMonths={};fm.docs.forEach(d=>S.feeMonths[d.id]=d.data());
 }
 
 const order=c=>{const i=S.classes.indexOf(c);return i<0?99:i};
 const active=()=>S.students.filter(s=>s.status!=="left");
 
+/* ---- fee helpers ---- */
+function feeOf(s){
+  const f={monthly:num(s.monthlyFee,S.feeDefaults.monthly)};
+  for(const[key,,amtF,paidF]of CHARGES)f[key]={amt:num(s[amtF],S.feeDefaults[key]),paid:s[paidF]===true};
+  return f;
+}
+const balance=v=>num(v.total)-num(v.paidAmount);
+const vStatus=v=>balance(v)<=0?"Paid":num(v.paidAmount)>0?"Partial":"Unpaid";
+/* a one-time charge already billed on an earlier unpaid voucher must not be billed again */
+function alreadyBilled(studentDocId,key,month){
+  return S.vouchers.some(v=>v.studentDocId===studentDocId&&v.month!==month&&balance(v)>0&&num(v.items?.[key])>0);
+}
+function voucherItems(s,month){
+  const f=feeOf(s),items={monthly:f.monthly};
+  for(const[key]of CHARGES){
+    const skip=f[key].paid||alreadyBilled(s.id,key,month)||(key==="stationery"&&!PRE_CLASSES.includes(s.class));
+    items[key]=skip?0:f[key].amt;
+  }
+  return items;
+}
+const itemsTotal=items=>Object.values(items).reduce((a,n)=>a+num(n),0);
+function unpaidOneTime(s){
+  const f=feeOf(s);
+  return CHARGES.filter(([key])=>!f[key].paid&&!(key==="stationery"&&!PRE_CLASSES.includes(s.class))).length;
+}
+
 function render(){
-  $("#nav").innerHTML=[["dash","🏠 Dashboard"],["students","👨‍🎓 Students"],["settings","⚙️ Settings"]]
+  $("#nav").innerHTML=[["dash","🏠 Dashboard"],["students","👨‍🎓 Students"],["fees","💰 Fees & Vouchers"],["settings","⚙️ Settings"]]
     .map(([k,n])=>`<button data-a="nav" data-id="${k}" class="${S.view===k?"on":""}">${n}</button>`).join("")
-    +["💰 Fees","🧾 Expenses","👩‍🏫 Staff & Salaries"].map(n=>`<button class="soon" disabled>${n} (soon)</button>`).join("");
-  $("#main").innerHTML=({dash:vDash,students:vStudents,settings:vSettings})[S.view]();
+    +["🧾 Expenses","👩‍🏫 Staff & Salaries"].map(n=>`<button class="soon" disabled>${n} (soon)</button>`).join("");
+  $("#main").innerHTML=({dash:vDash,students:vStudents,fees:vFees,settings:vSettings})[S.view]();
 }
 
 function vDash(){
-  const a=active(),m=today().slice(0,7),neu=a.filter(s=>(s.admDate||"").startsWith(m)).length;
+  const a=active(),m=thisMonth(),neu=a.filter(s=>(s.admDate||"").startsWith(m)).length;
   const left=S.students.length-a.length;
   const cnt=c=>a.filter(s=>s.class===c).length,mx=Math.max(1,...S.classes.map(cnt));
+  const mv=S.vouchers.filter(v=>v.month===m);
+  const billed=mv.reduce((x,v)=>x+num(v.total),0),collected=mv.reduce((x,v)=>x+num(v.paidAmount),0);
   const h=new Date().getHours(),g=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
   const d=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   return `<div class="hero"><div><h2>${g}, Alliance School</h2><span>${d}</span></div>
-    <div class="qa"><button class="btn" data-a="add">+ New admission</button><button class="btn alt" data-a="nav" data-id="students">View students</button></div></div>
+    <div class="qa"><button class="btn" data-a="add">+ New admission</button><button class="btn alt" data-a="nav" data-id="fees">Fees &amp; vouchers</button></div></div>
   <div class="stats">
     <div class="stat"><i class="ic">👨‍🎓</i><div><b>${a.length}</b><span>Active students</span></div></div>
     <div class="stat r"><i class="ic">🆕</i><div><b>${neu}</b><span>New admissions this month</span></div></div>
+    <div class="stat"><i class="ic">💰</i><div><b>${rs(collected)}</b><span>Fees collected (${monthLabel(m)})</span></div></div>
+    <div class="stat r"><i class="ic">🧾</i><div><b>${rs(billed-collected)}</b><span>Fees pending (${monthLabel(m)})</span></div></div>
     <div class="stat"><i class="ic">👋</i><div><b>${left}</b><span>Left school</span></div></div>
     <div class="stat r"><i class="ic">🏫</i><div><b>${S.classes.length}</b><span>Classes</span></div></div>
   </div>
@@ -179,7 +269,7 @@ function vDash(){
   ${S.classes.map(c=>`<div class="bar"><span>${esc(c)}</span><div><i style="width:${cnt(c)/mx*100}%"></i></div><b>${cnt(c)}</b></div>`).join("")}
   </div>
   <div class="card"><h3>Coming next</h3><div class="tiles">
-  ${[["💰","Fees & vouchers"],["🧾","Expenses"],["👩‍🏫","Staff & salaries"],["📝","Exams & results"]].map(([i,n])=>`<div class="tile">${i}<b>${n}</b><em>Coming soon</em></div>`).join("")}
+  ${[["🧾","Expenses"],["👩‍🏫","Staff & salaries"],["📝","Exams & results"]].map(([i,n])=>`<div class="tile">${i}<b>${n}</b><em>Coming soon</em></div>`).join("")}
   </div></div>`;
 }
 
@@ -192,21 +282,73 @@ function vStudents(){
     <div style="display:flex;gap:8px"><button class="btn alt" data-a="csv">Export CSV</button><button class="btn" data-a="add">+ New admission</button></div></div>
   <div class="tabs">${["All",...S.classes].map(c=>`<button data-a="cls" data-id="${esc(c)}" class="${S.cls===c?"on":""}">${esc(c)}</button>`).join("")}</div>
   <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
-    <input id="sq" placeholder="Search by name, father, admission no. or phone" value="${esc(S.q)}" style="max-width:380px">
+    <input id="sq" placeholder="Search by name, father, student ID or phone" value="${esc(S.q)}" style="max-width:380px">
     <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="sl" ${S.showLeft?"checked":""} style="width:auto"> Show left students</label></div>
-  <div class="tw"><table><thead><tr><th>Adm. no.</th><th>Name</th><th>Father</th><th>Class</th><th>Phone</th><th>Status</th><th></th></tr></thead><tbody>
-  ${list.map(s=>`<tr class="${s.status==="left"?"left":""}"><td>${esc(s.admNo)}</td><td>${esc(s.name)}</td><td>${esc(s.father)}</td>
-    <td>${esc(s.class)}${s.section?" - "+esc(s.section):""}</td><td>${esc(s.phone)}</td>
+  <div class="tw"><table><thead><tr><th>Student ID</th><th>Name</th><th>Father</th><th>Class</th><th>Phone</th><th>Monthly Fee</th><th>One-time Charges</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(s=>{const u=unpaidOneTime(s);return `<tr class="${s.status==="left"?"left":""}"><td>${esc(s.admNo)}</td><td>${esc(s.name)}</td><td>${esc(s.father)}</td>
+    <td>${esc(s.class)}${s.section?" - "+esc(s.section):""}</td><td>${esc(s.phone)}</td><td>${rs(feeOf(s).monthly)}</td>
+    <td>${u?`<span class="tag w">${u} unpaid</span>`:`<span class="tag">All paid</span>`}</td>
     <td><span class="tag ${s.status==="left"?"l":""}">${s.status==="left"?"Left":"Active"}</span></td>
     <td style="white-space:nowrap"><button class="btn alt sm" data-a="edit" data-id="${s.id}">Edit</button>
-    <button class="btn alt sm" data-a="toggle" data-id="${s.id}">${s.status==="left"?"Re-admit":"Mark left"}</button></td></tr>`).join("")
-    ||`<tr><td colspan="7" class="empty">No students here yet. Click "New admission" to add the first one.</td></tr>`}
+    <button class="btn alt sm" data-a="toggle" data-id="${s.id}">${s.status==="left"?"Re-admit":"Mark left"}</button></td></tr>`}).join("")
+    ||`<tr><td colspan="9" class="empty">No students here yet. Click "New admission" to add the first one.</td></tr>`}
+  </tbody></table></div>`;
+}
+
+function monthVouchers(){
+  const q=S.feeQ.toLowerCase();
+  return S.vouchers.filter(v=>v.month===S.feeMonth&&(S.feeCls==="All"||v.class===S.feeCls)
+    &&(!q||[v.name,v.father,v.studentId].some(x=>String(x||"").toLowerCase().includes(q))))
+    .sort((a,b)=>order(a.class)-order(b.class)||(a.name||"").localeCompare(b.name||""));
+}
+
+function vFees(){
+  const list=monthVouchers(),all=S.vouchers.filter(v=>v.month===S.feeMonth);
+  const billed=all.reduce((x,v)=>x+num(v.total),0),collected=all.reduce((x,v)=>x+num(v.paidAmount),0);
+  const pendingCount=all.filter(v=>balance(v)>0).length;
+  const due=S.feeMonths[S.feeMonth]?.dueDate||"";
+  return `<div class="top"><h2>Fees &amp; Vouchers</h2>
+    <button class="btn navy" data-a="printall">🖨 Print vouchers (${list.length})</button></div>
+  <div class="card"><div class="controls">
+    <div><label>Month</label><input type="month" id="fmonth" value="${esc(S.feeMonth)}"></div>
+    <div><label>Due date for ${esc(monthLabel(S.feeMonth))}</label><input type="date" id="fdue" value="${esc(due)}"></div>
+    <button class="btn alt" data-a="savedue">Save due date</button>
+    <button class="btn" data-a="genvouchers">Generate vouchers for ${esc(monthLabel(S.feeMonth))}</button>
+  </div>
+  <p style="color:var(--mu);font-size:13px;margin:12px 0 0">Due date har mahine aap apne hisaab se set karein. Generate dabane se har active student ka voucher ban jayega; jis ka voucher is mahine ka pehle se bana hai, us ka dobara nahi banega. One-time charges (registration, admission, annual, stationery) sirf tab voucher mein aayenge jab student ke record mein woh <b>Unpaid</b> hon.</p></div>
+  <div class="stats">
+    <div class="stat"><i class="ic">🧾</i><div><b>${rs(billed)}</b><span>Total billed (${esc(monthLabel(S.feeMonth))})</span></div></div>
+    <div class="stat r"><i class="ic">💰</i><div><b>${rs(collected)}</b><span>Collected</span></div></div>
+    <div class="stat"><i class="ic">⏳</i><div><b>${rs(billed-collected)}</b><span>Pending</span></div></div>
+    <div class="stat r"><i class="ic">👨‍🎓</i><div><b>${pendingCount} / ${all.length}</b><span>Students with balance</span></div></div>
+  </div>
+  <div class="tabs">${["All",...S.classes].map(c=>`<button data-a="feecls" data-id="${esc(c)}" class="${S.feeCls===c?"on":""}">${esc(c)}</button>`).join("")}</div>
+  <div style="margin-bottom:12px"><input id="fq" placeholder="Search by name, father or student ID" value="${esc(S.feeQ)}" style="max-width:380px"></div>
+  <div class="tw"><table><thead><tr><th>Student ID</th><th>Name</th><th>Class</th><th>Due Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(v=>{const st=vStatus(v);return `<tr><td>${esc(v.studentId)}</td><td>${esc(v.name)}</td><td>${esc(v.class)}</td>
+    <td>${esc(dateLabel(v.dueDate))}</td><td>${rs(v.total)}</td><td>${rs(v.paidAmount)}</td><td><b>${rs(balance(v))}</b></td>
+    <td><span class="tag ${st==="Paid"?"":st==="Partial"?"w":"l"}">${st}</span></td>
+    <td style="white-space:nowrap"><button class="btn alt sm" data-a="printone" data-id="${v.id}">Print</button>
+    ${balance(v)>0?`<button class="btn sm" data-a="collect" data-id="${v.id}">Collect fee</button>`:""}</td></tr>`}).join("")
+    ||`<tr><td colspan="9" class="empty">Is mahine ke vouchers abhi nahi bane. Upar due date set karke "Generate vouchers" dabayein.</td></tr>`}
   </tbody></table></div>`;
 }
 
 function vSettings(){
+  const f=S.feeDefaults;
+  const feeInput=(id,label,v)=>`<div><label>${label}</label><input type="number" min="0" id="${id}" value="${esc(v)}"></div>`;
   return `<div class="top"><h2>Settings</h2></div>
-  <div class="card" style="max-width:520px"><h3>Classes and sections</h3>
+  <div class="card" style="max-width:560px"><h3>Fee defaults for new admissions</h3>
+    <p style="color:var(--mu);font-size:13px;margin-top:0">Ye amounts naye student ke form mein khud aa jayenge. Kisi student ki fee alag ho to us ke form mein badal sakte hain; purane students par is ka asar nahi hoga.</p>
+    <div class="g2">
+      ${feeInput("fd_monthly","Monthly Fee (Rs)",f.monthly)}
+      ${feeInput("fd_registration","Registration Fee (Rs)",f.registration)}
+      ${feeInput("fd_admission","Admission Charges (Rs)",f.admission)}
+      ${feeInput("fd_annual","Annual Charges (Rs)",f.annual)}
+      ${feeInput("fd_stationery","Stationery Charges (Rs) — Play Group, Nursery, Prep only",f.stationery)}
+    </div>
+    <button class="btn" data-a="savefeeset" style="margin-top:14px">Save fee defaults</button></div>
+  <div class="card" style="max-width:560px"><h3>Classes and sections</h3>
     <label>Classes (one per line, lowest class first)</label>
     <textarea id="sc" rows="14">${esc(S.classes.join("\n"))}</textarea>
     <label>Sections (comma separated, leave empty if none)</label>
@@ -218,21 +360,41 @@ function vSettings(){
 function form(s={}){
   const nums=S.students.map(x=>parseInt(x.admNo)).filter(n=>!isNaN(n)),next=(nums.length?Math.max(...nums):0)+1;
   const opt=(arr,v)=>arr.map(c=>`<option ${c===v?"selected":""}>${esc(c)}</option>`).join("");
+  const f=feeOf(s);
+  const chargeRow=([key,label,amtF,paidF])=>`
+   <div class="g3" ${key==="stationery"?'id="stationeryRow"':""}>
+     <div><label>${label}</label></div>
+     <div><label>Amount (Rs)</label><input type="number" min="0" name="${amtF}" value="${esc(f[key].amt)}"></div>
+     <div><label>Status</label><select name="${paidF}">
+       <option value="unpaid" ${!f[key].paid?"selected":""}>Unpaid</option>
+       <option value="paid" ${f[key].paid?"selected":""}>Paid</option></select></div>
+   </div>`;
   $("#modal").innerHTML=`<div class="modal"><form id="sf"><h2 style="margin-bottom:6px">${s.id?"Edit student":"New admission"}</h2>
   <div class="g2">
-   <div><label>Admission no.</label><input name="admNo" required value="${esc(s.admNo||next)}"></div>
+   <div><label>Student ID</label><input name="admNo" required value="${esc(s.admNo||next)}"></div>
    <div><label>Admission date</label><input type="date" name="admDate" required value="${esc(s.admDate||today())}"></div>
    <div><label>Student name</label><input name="name" required value="${esc(s.name)}"></div>
    <div><label>Father / guardian name</label><input name="father" required value="${esc(s.father)}"></div>
-   <div><label>Class</label><select name="class">${opt(S.classes,s.class)}</select></div>
+   <div><label>Class</label><select name="class" id="fclass">${opt(S.classes,s.class)}</select></div>
    <div><label>Section</label><select name="section"><option value="">None</option>${opt(S.sections,s.section)}</select></div>
    <div><label>Guardian phone</label><input name="phone" inputmode="tel" value="${esc(s.phone)}"></div>
    <div><label>Gender</label><select name="gender">${opt(["Male","Female"],s.gender)}</select></div>
   </div><label>Address</label><input name="address" value="${esc(s.address)}">
+  <div class="feebox"><h3>Fee structure</h3>
+    <p>One-time charges agar <b>Paid</b> mark hon to fee voucher mein nahi aayenge; <b>Unpaid</b> hon to voucher mein shamil honge. Stationery charges sirf Play Group, Nursery aur Prep ke liye hain.</p>
+    <div class="g3"><div><label>Monthly Fee</label></div>
+      <div><label>Amount (Rs)</label><input type="number" min="0" name="monthlyFee" value="${esc(f.monthly)}"></div><div></div></div>
+    ${CHARGES.map(chargeRow).join("")}
+  </div>
   <div class="acts"><button type="button" class="btn alt" data-a="close">Cancel</button><button class="btn">Save student</button></div></form></div>`;
+  const clsSel=$("#fclass"),stRow=$("#stationeryRow");
+  const syncStationery=()=>{if(stRow)stRow.style.display=PRE_CLASSES.includes(clsSel.value)?"":"none"};
+  clsSel.addEventListener("change",syncStationery);syncStationery();
   $("#sf").addEventListener("submit",async e=>{
     e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
-    if(S.students.some(x=>x.admNo===d.admNo&&x.id!==s.id)){toast("This admission number already exists.");return}
+    if(S.students.some(x=>x.admNo===d.admNo&&x.id!==s.id)){toast("This Student ID already exists.");return}
+    d.monthlyFee=num(d.monthlyFee,S.feeDefaults.monthly);
+    for(const[key,,amtF,paidF]of CHARGES){d[amtF]=num(d[amtF],S.feeDefaults[key]);d[paidF]=d[paidF]==="paid"}
     try{
       if(s.id){await updateDoc(doc(db,"students",s.id),d);Object.assign(S.students.find(x=>x.id===s.id),d)}
       else{d.status="active";const r=await addDoc(collection(db,"students"),d);S.students.push({id:r.id,...d})}
@@ -241,36 +403,178 @@ function form(s={}){
   });
 }
 
+function collectForm(v){
+  const totalDue=S.vouchers.filter(x=>x.studentDocId===v.studentDocId).reduce((a,x)=>a+Math.max(0,balance(x)),0);
+  $("#modal").innerHTML=`<div class="modal"><form id="cf" style="width:min(460px,100%)">
+  <h2 style="margin-bottom:6px">Collect fee</h2>
+  <p style="color:var(--mu);margin:0">${esc(v.name)} · ${esc(v.class)} · Student ID ${esc(v.studentId)}<br>
+  ${esc(monthLabel(v.month))} voucher balance: <b>${rs(balance(v))}</b>${totalDue>balance(v)?`<br>Total balance (all months): <b>${rs(totalDue)}</b>`:""}</p>
+  <label>Amount received (Rs)</label><input type="number" min="1" name="amount" required value="${esc(balance(v))}">
+  <div class="g2">
+    <div><label>Date</label><input type="date" name="date" required value="${today()}"></div>
+    <div><label>Method</label><select name="method"><option>Cash</option><option>Bank</option><option>Easypaisa</option><option>JazzCash</option></select></div>
+  </div>
+  <label>Note (optional)</label><input name="note">
+  <div class="acts"><button type="button" class="btn alt" data-a="close">Cancel</button><button class="btn">Save payment</button></div></form></div>`;
+  $("#cf").addEventListener("submit",async e=>{
+    e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+    let amount=num(d.amount);
+    if(amount<=0){toast("Amount likhein.");return}
+    if(amount>totalDue){toast(`Amount total balance (${rs(totalDue)}) se zyada hai.`);return}
+    /* pay this voucher first, then oldest unpaid vouchers of the same student */
+    const mine=S.vouchers.filter(x=>x.studentDocId===v.studentDocId&&balance(x)>0)
+      .sort((a,b)=>(a.id===v.id?-1:b.id===v.id?1:a.month.localeCompare(b.month)));
+    const batch=writeBatch(db),updates=[];
+    for(const x of mine){
+      if(amount<=0)break;
+      const applied=Math.min(balance(x),amount);amount-=applied;
+      const paidAmount=num(x.paidAmount)+applied;
+      const payments=[...(x.payments||[]),{date:d.date,amount:applied,method:d.method,note:d.note||""}];
+      batch.update(doc(db,"vouchers",x.id),{paidAmount,payments});
+      updates.push({x,paidAmount,payments});
+    }
+    /* voucher fully paid -> its one-time charges become Paid on the student record */
+    const stu=S.students.find(s=>s.id===v.studentDocId),flagUpdates={};
+    for(const{x,paidAmount}of updates){
+      if(paidAmount>=num(x.total)){
+        for(const[key,,,paidF]of CHARGES)if(num(x.items?.[key])>0)flagUpdates[paidF]=true;
+      }
+    }
+    if(stu&&Object.keys(flagUpdates).length)batch.update(doc(db,"students",stu.id),flagUpdates);
+    try{
+      await batch.commit();
+      updates.forEach(({x,paidAmount,payments})=>{x.paidAmount=paidAmount;x.payments=payments});
+      if(stu)Object.assign(stu,flagUpdates);
+      $("#modal").innerHTML="";render();toast("Payment saved");
+    }catch{toast("Could not save payment. Check your internet and try again.")}
+  });
+}
+
+async function saveDueDate(){
+  const due=$("#fdue").value;
+  if(!due){toast("Pehle due date select karein.");return null}
+  await setDoc(doc(db,"feeMonths",S.feeMonth),{dueDate:due},{merge:true});
+  S.feeMonths[S.feeMonth]={...(S.feeMonths[S.feeMonth]||{}),dueDate:due};
+  const mine=S.vouchers.filter(v=>v.month===S.feeMonth&&v.dueDate!==due);
+  if(mine.length){
+    const batch=writeBatch(db);
+    mine.forEach(v=>batch.update(doc(db,"vouchers",v.id),{dueDate:due}));
+    await batch.commit();mine.forEach(v=>v.dueDate=due);
+  }
+  return due;
+}
+
+async function generateVouchers(){
+  const due=await saveDueDate();if(!due)return;
+  const students=active();
+  if(!students.length){toast("Pehle students add karein, phir vouchers banenge.");return}
+  let created=0,skipped=0;const fresh=[];
+  for(const s of students){
+    const id=`${S.feeMonth}_${s.id}`;
+    if(S.vouchers.some(v=>v.id===id)){skipped++;continue}
+    const items=voucherItems(s,S.feeMonth);
+    fresh.push({id,studentDocId:s.id,studentId:s.admNo||"",name:s.name||"",father:s.father||"",
+      class:s.class||"",month:S.feeMonth,dueDate:due,items,total:itemsTotal(items),
+      paidAmount:0,payments:[],createdAt:today()});
+  }
+  for(let i=0;i<fresh.length;i+=400){
+    const batch=writeBatch(db);
+    fresh.slice(i,i+400).forEach(v=>{const{id,...data}=v;batch.set(doc(db,"vouchers",id),data)});
+    await batch.commit();
+  }
+  created=fresh.length;S.vouchers.push(...fresh);render();
+  toast(`${created} voucher(s) ban gaye${skipped?`, ${skipped} pehle se bane hue the`:""}.`);
+}
+
+/* ---- voucher printing ---- */
+function voucherSlip(v,copy){
+  const rows=[["monthly","Monthly Fee"],...CHARGES.map(([k,l])=>[k,l])]
+    .filter(([k])=>num(v.items?.[k])>0)
+    .map(([k,l])=>`<tr><td>${l}</td><td class="amt">${rs(v.items[k])}</td></tr>`).join("");
+  return `<div class="voucher">
+    <div class="vhead"><img alt="" src="logo-pre.png">
+      <div class="vt"><b>Alliance School BCC</b><span>Alliance Pre Schools · Alliance Group of Schools<br>Fee Voucher — ${esc(monthLabel(v.month))}</span></div>
+      <img alt="" src="logo.png"></div>
+    <div class="vcopy"><span>${copy} Copy</span><span>Student ID: ${esc(v.studentId)}</span></div>
+    <div class="vinfo"><b>Name:</b> ${esc(v.name)}<br><b>Father Name:</b> ${esc(v.father)}<br><b>Class:</b> ${esc(v.class)}</div>
+    <table class="vtable"><thead><tr><th>Description</th><th class="amt">Amount</th></tr></thead><tbody>
+      ${rows||`<tr><td>Monthly Fee</td><td class="amt">${rs(0)}</td></tr>`}
+      <tr class="tot"><td>Total Payable</td><td class="amt">${rs(v.total)}</td></tr>
+      ${num(v.paidAmount)>0?`<tr><td>Paid</td><td class="amt">${rs(v.paidAmount)}</td></tr>
+      <tr class="tot"><td>Balance</td><td class="amt">${rs(balance(v))}</td></tr>`:""}
+    </tbody></table>
+    <div class="vfoot"><div class="due">Due Date: <b>${esc(dateLabel(v.dueDate))}</b></div>
+      <div class="sign"><i></i>Signature</div></div>
+  </div>`;
+}
+function printVouchers(list){
+  if(!list.length){toast("Print karne ke liye koi voucher nahi hai.");return}
+  const pages=[];
+  for(let i=0;i<list.length;i+=2){ /* 2 students per A4 page = 4 vouchers */
+    const pair=list.slice(i,i+2).map(v=>`<div class="pair">${voucherSlip(v,"School")}${voucherSlip(v,"Student")}</div>`).join("");
+    pages.push(`<div class="sheet">${pair}</div>`);
+  }
+  $("#printArea").innerHTML=pages.join("");
+  window.print();
+}
+
 document.addEventListener("input",e=>{
-  if(e.target.id==="sq"){S.q=e.target.value;const p=e.target.selectionStart;render();const i=$("#sq");i.focus();i.setSelectionRange(p,p)}
+  if(e.target.id==="sq"||e.target.id==="fq"){
+    const key=e.target.id==="sq"?"q":"feeQ",p=e.target.selectionStart;
+    S[key]=e.target.value;render();
+    const i=document.getElementById(e.target.id);i.focus();i.setSelectionRange(p,p);
+  }
 });
-document.addEventListener("change",e=>{if(e.target.id==="sl"){S.showLeft=e.target.checked;render()}});
+document.addEventListener("change",e=>{
+  if(e.target.id==="sl"){S.showLeft=e.target.checked;render()}
+  if(e.target.id==="fmonth"&&e.target.value){S.feeMonth=e.target.value;render()}
+});
 
 document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-a]");if(!b)return;
   const a=b.dataset.a,id=b.dataset.id;
-  if(a==="nav"){S.view=id;render()}
-  else if(a==="cls"){S.cls=id;render()}
-  else if(a==="logout")signOut(auth);
-  else if(a==="add")form();
-  else if(a==="edit")form(S.students.find(x=>x.id===id));
-  else if(a==="close")$("#modal").innerHTML="";
-  else if(a==="toggle"){
-    const s=S.students.find(x=>x.id===id),left=s.status!=="left";
-    if(left&&!confirm(`Mark ${s.name} as left? The record stays saved.`))return;
-    const d=left?{status:"left",leftDate:today()}:{status:"active",leftDate:""};
-    await updateDoc(doc(db,"students",id),d);Object.assign(s,d);render();
-  }
-  else if(a==="saveset"){
-    const cl=$("#sc").value.split("\n").map(x=>x.trim()).filter(Boolean),se=$("#ss").value.split(",").map(x=>x.trim()).filter(Boolean);
-    if(!cl.length){toast("Add at least one class.");return}
-    await setDoc(doc(db,"settings","main"),{classes:cl,sections:se});S.classes=cl;S.sections=se;S.cls="All";render();toast("Settings saved");
-  }
-  else if(a==="csv"){
-    const h=["admNo","name","father","class","section","phone","gender","address","admDate","status"];
-    const rows=[h,...S.students.map(s=>h.map(k=>s[k]||""))].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
-    const l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["\ufeff"+rows],{type:"text/csv"}));l.download="students.csv";l.click();
-  }
+  try{
+    if(a==="nav"){S.view=id;render()}
+    else if(a==="cls"){S.cls=id;render()}
+    else if(a==="feecls"){S.feeCls=id;render()}
+    else if(a==="logout")signOut(auth);
+    else if(a==="add")form();
+    else if(a==="edit")form(S.students.find(x=>x.id===id));
+    else if(a==="close")$("#modal").innerHTML="";
+    else if(a==="collect")collectForm(S.vouchers.find(x=>x.id===id));
+    else if(a==="printone")printVouchers([S.vouchers.find(x=>x.id===id)].filter(Boolean));
+    else if(a==="printall")printVouchers(monthVouchers());
+    else if(a==="savedue"){if(await saveDueDate()){render();toast("Due date save ho gayi.")}}
+    else if(a==="genvouchers")await generateVouchers();
+    else if(a==="toggle"){
+      const s=S.students.find(x=>x.id===id),left=s.status!=="left";
+      if(left&&!confirm(`Mark ${s.name} as left? The record stays saved.`))return;
+      const d=left?{status:"left",leftDate:today()}:{status:"active",leftDate:""};
+      await updateDoc(doc(db,"students",id),d);Object.assign(s,d);render();
+    }
+    else if(a==="saveset"){
+      const cl=$("#sc").value.split("\n").map(x=>x.trim()).filter(Boolean),se=$("#ss").value.split(",").map(x=>x.trim()).filter(Boolean);
+      if(!cl.length){toast("Add at least one class.");return}
+      await setDoc(doc(db,"settings","main"),{classes:cl,sections:se},{merge:true});
+      S.classes=cl;S.sections=se;S.cls="All";S.feeCls="All";render();toast("Settings saved");
+    }
+    else if(a==="savefeeset"){
+      const fd={monthly:num($("#fd_monthly").value,DEF_FEES.monthly),
+        registration:num($("#fd_registration").value,DEF_FEES.registration),
+        admission:num($("#fd_admission").value,DEF_FEES.admission),
+        annual:num($("#fd_annual").value,DEF_FEES.annual),
+        stationery:num($("#fd_stationery").value,DEF_FEES.stationery)};
+      await setDoc(doc(db,"settings","main"),{feeDefaults:fd},{merge:true});
+      S.feeDefaults=fd;render();toast("Fee defaults saved");
+    }
+    else if(a==="csv"){
+      const h=["admNo","name","father","class","section","phone","gender","address","admDate","status",
+        "monthlyFee","registrationFee","registrationPaid","admissionFee","admissionPaid",
+        "annualFee","annualPaid","stationeryFee","stationeryPaid"];
+      const rows=[h,...S.students.map(s=>h.map(k=>s[k]??""))].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+      const l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["\ufeff"+rows],{type:"text/csv"}));l.download="students.csv";l.click();
+    }
+  }catch(err){toast("Kuch ghalat ho gaya. Internet check karke dobara koshish karein.")}
 });
 </script>
 </body>
