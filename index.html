@@ -376,10 +376,15 @@ background:linear-gradient(90deg,var(--ok),var(--gold));animation:toastBar 3.2s 
   body{background:#fff}
   .login,.app,.modal,.toast,.loader{display:none!important}
   #printArea{display:block}
-  .sheet{height:278mm;display:flex;flex-direction:column;page-break-after:always;break-after:page}
+  .sheet{height:272mm;display:flex;flex-direction:column;overflow:hidden;page-break-after:always;break-after:page}
   .sheet:last-child{page-break-after:auto;break-after:auto}
-  .pair{display:grid;grid-template-columns:1fr 1fr;gap:5mm;padding:2.5mm 0;flex:1;min-height:0}
-  .voucher{border:1.6px solid #10295a;padding:4mm 4.5mm;display:flex;flex-direction:column;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:5mm;padding:2.5mm 0;min-height:0;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+  .voucher{border:1.6px solid #10295a;padding:4mm 4.5mm;display:flex;flex-direction:column;overflow:hidden;min-height:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .voucher.fam{padding:3.5mm 4mm}
+  .voucher.fam .vhead img{height:12mm}
+  .voucher.fam .ftable{font-size:9pt}
+  .voucher.fam .ftable th,.voucher.fam .ftable td{padding:1.3mm 2mm}
+  .voucher.fam .fdetail{font-size:8pt;line-height:1.35}
   .vhead{display:flex;align-items:center;justify-content:space-between;gap:3mm;border-bottom:2.4px solid #c81e3a;padding-bottom:2mm}
   .vhead img{height:15mm;width:auto;max-width:27mm;object-fit:contain}
   .vhead .vt{text-align:center;flex:1}
@@ -758,7 +763,9 @@ function vFees(){
     <div><label>Due date for ${esc(monthLabel(S.feeMonth))}</label><input type="date" id="fdue" value="${esc(due)}"></div>
     <button class="btn alt" data-a="savedue">Save due date</button>
     <button class="btn" data-a="genvouchers">Generate vouchers for ${esc(monthLabel(S.feeMonth))}</button>
-    <button class="btn navy" data-a="printall" style="margin-left:auto">🖨 Print vouchers (${monthVouchers().length})</button>
+    <button class="btn navy" data-a="printall" style="margin-left:auto">🖨 Print all (${monthVouchers().length})</button>
+    <button class="btn alt" data-a="printfamily">👨‍👩‍👧 Print family vouchers</button>
+    <button class="btn alt" data-a="printnormal">🧾 Print normal vouchers</button>
   </div>
   <p style="color:var(--mu);font-size:13px;margin:12px 0 0">As soon as a student is added, their name appears in the list below. Set the due date and click "Generate vouchers", or click "Generate voucher" beside any single student. A voucher that already exists for this month will not be created again. <b>Siblings print on one combined voucher</b> (all children and their total fees on a single voucher), while the list below keeps every child separate so you can check whose fee has been received and whose has not.${notGen?` <b>${notGen} student voucher(s) have not been generated yet.</b>`:""}</p></div>
   <div class="kpis">
@@ -1025,12 +1032,12 @@ function familySlip(g,copy){
   const rows=vs.map(v=>{
     const detail=[["monthly","Monthly Fee"],...CHARGES.map(([k,l])=>[k,l])]
       .filter(([k])=>num(v.items?.[k])>0)
-      .map(([k,l])=>`${l}: ${rs(v.items[k])}`).join("<br>");
+      .map(([k,l])=>`${l}: ${rs(v.items[k])}`).join(" · ");
     return `<tr><td><b>${esc(v.name)}</b><br><span class="fdetail">${esc(v.class)} · Student ID ${esc(v.studentId)}</span></td>
       <td class="fdetail">${detail||"—"}${num(v.paidAmount)>0?`<br><b>Paid: ${rs(v.paidAmount)} · Balance: ${rs(balance(v))}</b>`:""}</td>
       <td class="amt"><b>${rs(v.total)}</b></td></tr>`;
   }).join("");
-  return `<div class="voucher">
+  return `<div class="voucher${vs.length>1?" fam":""}">
     <div class="vhead"><img alt="" src="logo-pre.png">
       <div class="vt"><b>Alliance School BCC</b><span>Alliance Pre Schools · Alliance Group of Schools<br>Fee Voucher — ${esc(monthLabel(vs[0].month))}</span></div>
       <img alt="" src="logo.png"></div>
@@ -1057,9 +1064,14 @@ function packFamilies(groups){
   if(cur.length)pages.push(cur);
   return pages;
 }
-function printVouchers(list){
+function printVouchers(list,mode="all"){
   if(!list.length){toast("There are no vouchers to print.");return}
-  const groups=familyGroups(expandSiblingVouchers(list));
+  let groups=familyGroups(expandSiblingVouchers(list));
+  if(mode==="family")groups=groups.filter(g=>g.vouchers.length>1);
+  if(mode==="normal")groups=groups.filter(g=>g.vouchers.length===1);
+  if(!groups.length){toast(mode==="family"
+    ?"No family vouchers found. Family vouchers are made for siblings with the same father CNIC."
+    :"No normal vouchers found for this month.");return}
   const missing=missingSiblings(groups);
   if(missing.length&&!confirm(`These siblings do not have vouchers generated yet, so they will not be included in the combined voucher:
 
@@ -1068,7 +1080,7 @@ ${missing.map(s=>s.name+" ("+s.class+")").join(String.fromCharCode(10))}
 Print anyway?`))return;
   $("#printArea").innerHTML=packFamilies(groups).map(page=>
     `<div class="sheet">${page.map(({g,u})=>
-      `<div class="pair" style="flex:${u}">${familySlip(g,"School")}${familySlip(g,"Student")}</div>`).join("")}</div>`
+      `<div class="pair" style="height:${u===2?272:134}mm">${familySlip(g,"School")}${familySlip(g,"Student")}</div>`).join("")}</div>`
   ).join("");
   window.print();
 }
@@ -1110,7 +1122,9 @@ document.addEventListener("click",async e=>{
     else if(a==="close"){$("#modal").innerHTML="";render()}
     else if(a==="collect")collectForm(S.vouchers.find(x=>x.id===id));
     else if(a==="printone")printVouchers([S.vouchers.find(x=>x.id===id)].filter(Boolean));
-    else if(a==="printall")printVouchers(monthVouchers());
+    else if(a==="printall")printVouchers(monthVouchers(),"all");
+    else if(a==="printfamily")printVouchers(monthVouchers(),"family");
+    else if(a==="printnormal")printVouchers(monthVouchers(),"normal");
     else if(a==="savedue"){if(await saveDueDate()){render();toast("Due date saved.")}}
     else if(a==="genvouchers")await generateVouchers();
     else if(a==="toggle"){
