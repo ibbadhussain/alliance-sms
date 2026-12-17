@@ -707,11 +707,18 @@ function vStudents(){
       <div class="search-wrap"><span>🔎</span><input id="sq" placeholder="Search by name, father, CNIC, student ID or phone" value="${esc(S.q)}"></div>
       <label style="margin:0;display:flex;gap:7px;align-items:center;font-weight:600"><input type="checkbox" id="sl" ${S.showLeft?"checked":""} style="width:auto"> Show left students</label>
       <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn alt" data-a="csv">⬇ Export CSV</button><button class="btn" data-a="add">+ New admission</button></div>
+        <button class="btn navy" data-a="import">⬆ Import Excel / CSV</button>
+        <input type="file" id="importFile" accept=".xlsx,.xls,.csv" class="hide">
+        <button class="btn" data-a="add">+ New admission</button></div>
     </div>
     <div class="toolbar-row" style="margin-top:13px">
       <div class="chips"><span class="chip">👨‍🎓 ${list.length} shown</span><span class="chip">✓ ${shownActive} active</span>
       ${shownLeft?`<span class="chip red">👋 ${shownLeft} left</span>`:""}<span class="chip">🏫 ${S.cls==="All"?"All classes":esc(S.cls)}</span></div>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn alt sm" data-a="exportday">⬇ Excel: This Day</button>
+        <button class="btn alt sm" data-a="exportmonth">⬇ Excel: This Month</button>
+        <button class="btn alt sm" data-a="exportcomplete">⬇ Excel: Complete (All Classes)</button>
+      </div>
     </div>
     <div class="tabs">${["All",...S.classes].map(c=>`<button data-a="cls" data-id="${esc(c)}" class="${S.cls===c?"on":""}">${esc(c)}</button>`).join("")}</div>
   </div>
@@ -1085,6 +1092,246 @@ Print anyway?`))return;
   window.print();
 }
 
+
+/* ===== Excel / CSV import & export (2026-12-17) ===== */
+let xlsxPromise=null,pendingImport=null;
+function loadXLSX(){
+  if(window.XLSX)return Promise.resolve(window.XLSX);
+  if(!xlsxPromise)xlsxPromise=new Promise((res,rej)=>{
+    const s=document.createElement("script");
+    s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    s.onload=()=>res(window.XLSX);s.onerror=()=>rej(new Error("xlsx load failed"));
+    document.head.append(s);
+  });
+  return xlsxPromise;
+}
+const normHead=s=>String(s??"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const HEAD_ALIASES={
+  admNo:["studentid","admno","admissionno","admissionnumber","id","rollno","rollnumber"],
+  name:["name","studentname","student","childname"],
+  father:["father","fathername","guardian","guardianname","parentname"],
+  fatherCnic:["fathercnic","cnic","fathernic","nic","parentcnic"],
+  class:["class","classname","grade"],
+  section:["section"],
+  phone:["phone","phonenumber","mobile","contact","guardianphone","whatsapp"],
+  gender:["gender","sex"],
+  address:["address","homeaddress"],
+  admDate:["admissiondate","admdate","dateofadmission","date"],
+  monthlyFee:["monthlyfee","monthly","fee"],
+  registrationFee:["registrationfee","registration"],
+  registrationPaid:["registrationpaid","registrationstatus"],
+  admissionFee:["admissioncharges","admissionfee","admission"],
+  admissionPaid:["admissionpaid","admissionstatus"],
+  annualFee:["annualcharges","annualfee","annual"],
+  annualPaid:["annualpaid","annualstatus"],
+  stationeryFee:["stationerycharges","stationeryfee","stationery"],
+  stationeryPaid:["stationerypaid","stationerystatus"],
+  status:["status"]
+};
+function normalizeClass(v){
+  const s=String(v??"").trim().toLowerCase().replace(/\s+/g," ");
+  if(!s)return"";
+  if(["play group","playgroup","pg","play"].includes(s))return"Play Group";
+  if(s==="nursery")return"Nursery";
+  if(s==="prep"||s==="preparatory")return"Prep";
+  const m=s.match(/^(?:class|grade|std)?\s*(10|[1-9])(?:st|nd|rd|th)?$/);
+  if(m)return"Class "+m[1];
+  const exact=S.classes.find(c=>c.toLowerCase()===s);
+  return exact||"";
+}
+function normalizeDate(v){
+  if(v==null||v==="")return today();
+  if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
+  if(typeof v==="number"&&v>20000){const d=new Date(Math.round((v-25569)*86400000));
+    return isNaN(d)?today():d.toISOString().slice(0,10)}
+  const s=String(v).trim();
+  if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);
+  const m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if(m)return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  const d=new Date(s);return isNaN(d)?today():d.toISOString().slice(0,10);
+}
+const parsePaid=v=>{
+  if(v==null||String(v).trim()==="")return null;
+  const s=String(v).trim().toLowerCase();
+  if(["paid","yes","true","1","y"].includes(s))return true;
+  if(["unpaid","no","false","0","n","pending"].includes(s))return false;
+  return null;
+};
+function parseCSV(text){
+  const rows=[];let row=[],cell="",quoted=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i],next=text[i+1];
+    if(quoted){
+      if(ch==='"'&&next==='"'){cell+='"';i++}
+      else if(ch==='"')quoted=false;
+      else cell+=ch;
+    }else if(ch==='"')quoted=true;
+    else if(ch===","){row.push(cell);cell=""}
+    else if(ch==="\n"){row.push(cell);rows.push(row);row=[];cell=""}
+    else if(ch!=="\r")cell+=ch;
+  }
+  if(cell!==""||row.length){row.push(cell);rows.push(row)}
+  return rows;
+}
+function rowsToStudents(rows,sheetClass){
+  if(!rows.length)return{students:[],invalid:0};
+  const heads=rows[0].map(normHead);
+  const col={};
+  for(const[field,aliases]of Object.entries(HEAD_ALIASES)){
+    const i=heads.findIndex(x=>aliases.includes(x));
+    if(i>=0)col[field]=i;
+  }
+  const get=(r,f)=>col[f]==null?"":r[col[f]];
+  const out=[];let invalid=0;
+  for(const r of rows.slice(1)){
+    if(!r.some(c=>String(c??"").trim()!==""))continue;
+    const name=String(get(r,"name")??"").trim();
+    const cls=normalizeClass(get(r,"class"))||sheetClass;
+    if(!name||!cls){invalid++;continue}
+    const cnicRaw=String(get(r,"fatherCnic")??"").trim();
+    out.push({
+      admNo:String(get(r,"admNo")??"").trim(),
+      name,father:String(get(r,"father")??"").trim(),
+      fatherCnic:cnicDigits(cnicRaw).length===13?formatCnic(cnicRaw):"",
+      _cnicBad:!!cnicRaw&&cnicDigits(cnicRaw).length!==13,
+      class:cls,section:String(get(r,"section")??"").trim(),
+      phone:String(get(r,"phone")??"").trim(),
+      gender:/^f/i.test(String(get(r,"gender")??""))?"Female":"Male",
+      address:String(get(r,"address")??"").trim(),
+      admDate:normalizeDate(get(r,"admDate")),
+      status:/left/i.test(String(get(r,"status")??""))?"left":"active",
+      monthlyFee:num(get(r,"monthlyFee"),S.feeDefaults.monthly),
+      registrationFee:num(get(r,"registrationFee"),S.feeDefaults.registration),
+      registrationPaid:parsePaid(get(r,"registrationPaid")),
+      admissionFee:num(get(r,"admissionFee"),S.feeDefaults.admission),
+      admissionPaid:parsePaid(get(r,"admissionPaid")),
+      annualFee:num(get(r,"annualFee"),S.feeDefaults.annual),
+      annualPaid:parsePaid(get(r,"annualPaid")),
+      stationeryFee:num(get(r,"stationeryFee"),S.feeDefaults.stationery),
+      stationeryPaid:parsePaid(get(r,"stationeryPaid"))
+    });
+  }
+  return{students:out,invalid};
+}
+async function handleImportFile(file){
+  if(!file)return;
+  toast("Reading file, please wait…");
+  try{
+    let all=[],invalid=0;
+    if(/\.csv$/i.test(file.name)){
+      const r=rowsToStudents(parseCSV(await file.text()),normalizeClass(file.name.replace(/\.csv$/i,"")));
+      all=r.students;invalid=r.invalid;
+    }else{
+      const XLSX=await loadXLSX();
+      const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+      for(const sheetName of wb.SheetNames){
+        const rows=XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:""});
+        const r=rowsToStudents(rows,normalizeClass(sheetName));
+        all=all.concat(r.students);invalid+=r.invalid;
+      }
+    }
+    const existing=new Set(S.students.map(s=>String(s.admNo)));
+    const seen=new Set(),ready=[];let duplicates=0;
+    let nextId=Math.max(0,...S.students.map(s=>parseInt(s.admNo)).filter(n=>!isNaN(n)))+1;
+    for(const s of all){
+      if(!s.admNo)s.admNo=String(nextId++);
+      if(existing.has(s.admNo)||seen.has(s.admNo)){duplicates++;continue}
+      seen.add(s.admNo);ready.push(s);
+    }
+    if(!ready.length){toast("No new students found in this file. Check the sheet and try again.");return}
+    pendingImport=ready;
+    const byClass={};ready.forEach(s=>byClass[s.class]=(byClass[s.class]||0)+1);
+    const cnicBad=ready.filter(s=>s._cnicBad).length;
+    $("#modal").innerHTML=`<div class="modal"><form style="width:min(560px,100%)" onsubmit="return false">
+      <h2 style="margin-bottom:6px">Import preview</h2>
+      <p style="color:var(--mu);margin:0 0 14px">${esc(file.name)} — check the details, then confirm the import. Nothing is saved yet.</p>
+      <div class="chips" style="margin-bottom:14px">
+        <span class="chip">👨‍🎓 ${ready.length} students ready</span>
+        ${duplicates?`<span class="chip red">⚠ ${duplicates} duplicate Student ID skipped</span>`:""}
+        ${invalid?`<span class="chip red">⚠ ${invalid} incomplete row(s) skipped</span>`:""}
+        ${cnicBad?`<span class="chip red">⚠ ${cnicBad} father CNIC not 13 digits</span>`:""}
+      </div>
+      <div class="tw" style="margin-bottom:14px"><table style="min-width:0"><thead><tr><th>Class</th><th>Students</th></tr></thead>
+      <tbody>${Object.entries(byClass).sort((a,b)=>order(a[0])-order(b[0]))
+        .map(([c,n])=>`<tr><td><span class="class-pill">${esc(c)}</span></td><td><b>${n}</b></td></tr>`).join("")}</tbody></table></div>
+      <label>If Paid/Unpaid is not written in the sheet</label>
+      <select id="importPaidMode">
+        <option value="smart" selected>Smart: Registration + Admission Paid, Annual + Stationery Unpaid</option>
+        <option value="paid">Mark all one-time charges Paid</option>
+        <option value="unpaid">Mark all one-time charges Unpaid</option>
+      </select>
+      <div class="acts"><button type="button" class="btn alt" data-a="close">Cancel</button>
+      <button type="button" class="btn" data-a="confirmimport">Import ${ready.length} students</button></div>
+    </form></div>`;
+  }catch(e){toast("Could not read this file. Please use an Excel (.xlsx) or CSV file.")}
+}
+async function confirmImport(){
+  if(!pendingImport||!pendingImport.length)return;
+  const mode=$("#importPaidMode")?.value||"smart";
+  const list=pendingImport;pendingImport=null;
+  const smart={registrationPaid:true,admissionPaid:true,annualPaid:false,stationeryPaid:false};
+  try{
+    for(let i=0;i<list.length;i+=400){
+      const batch=writeBatch(db),chunk=list.slice(i,i+400),refs=[];
+      for(const s of chunk){
+        const d={...s};delete d._cnicBad;
+        for(const f of["registrationPaid","admissionPaid","annualPaid","stationeryPaid"])
+          if(d[f]==null)d[f]=mode==="paid"?true:mode==="unpaid"?false:smart[f];
+        const ref=doc(collection(db,"students"));refs.push([ref.id,d]);
+        batch.set(ref,d);
+      }
+      await batch.commit();
+      refs.forEach(([id,d])=>S.students.push({id,...d}));
+    }
+    $("#modal").innerHTML="";render();
+    toast(list.length+" student(s) imported successfully.");
+  }catch(e){toast("Could not import. Check your internet and try again.")}
+}
+const EXPORT_HEADS=["Student ID","Student Name","Father Name","Father CNIC","Class","Section","Phone","Gender","Address","Admission Date","Status","Monthly Fee","Registration Fee","Registration Paid","Admission Charges","Admission Paid","Annual Charges","Annual Paid","Stationery Charges","Stationery Paid"];
+const exportRow=s=>[s.admNo,s.name,s.father,s.fatherCnic,s.class,s.section||"",s.phone,s.gender,s.address,s.admDate,
+  s.status==="left"?"Left":"Active",feeOf(s).monthly,
+  feeOf(s).registration.amt,feeOf(s).registration.paid?"Paid":"Unpaid",
+  feeOf(s).admission.amt,feeOf(s).admission.paid?"Paid":"Unpaid",
+  feeOf(s).annual.amt,feeOf(s).annual.paid?"Paid":"Unpaid",
+  feeOf(s).stationery.amt,feeOf(s).stationery.paid?"Paid":"Unpaid"];
+async function downloadWorkbook(sheets,filename){
+  const XLSX=await loadXLSX();
+  const wb=XLSX.utils.book_new();
+  for(const[name,rows]of sheets){
+    const ws=XLSX.utils.aoa_to_sheet(rows);
+    ws["!cols"]=EXPORT_HEADS.map((_,i)=>({wch:i===1||i===2?24:i===8?30:15}));
+    XLSX.utils.book_append_sheet(wb,ws,name.slice(0,31));
+  }
+  XLSX.writeFile(wb,filename);
+}
+async function exportStudents(mode){
+  const sorted=[...S.students].sort((a,b)=>order(a.class)-order(b.class)||(a.name||"").localeCompare(b.name||""));
+  try{
+    if(mode==="day"){
+      const list=sorted.filter(s=>s.admDate===today());
+      if(!list.length){toast("No students were admitted today, so there is nothing to export.");return}
+      await downloadWorkbook([["This Day",[EXPORT_HEADS,...list.map(exportRow)]]],
+        "Alliance-Students-This-Day-"+today()+".xlsx");
+      toast(list.length+" student(s) exported for today.");
+    }else if(mode==="month"){
+      const list=sorted.filter(s=>(s.admDate||"").startsWith(thisMonth()));
+      if(!list.length){toast("No students were admitted this month, so there is nothing to export.");return}
+      await downloadWorkbook([["This Month",[EXPORT_HEADS,...list.map(exportRow)]]],
+        "Alliance-Students-This-Month-"+thisMonth()+".xlsx");
+      toast(list.length+" student(s) exported for this month.");
+    }else{
+      if(!sorted.length){toast("There are no students to export yet.");return}
+      const sheets=[["All Students",[EXPORT_HEADS,...sorted.map(exportRow)]]];
+      for(const c of S.classes){
+        const list=sorted.filter(s=>s.class===c);
+        if(list.length)sheets.push([c,[EXPORT_HEADS,...list.map(exportRow)]]);
+      }
+      await downloadWorkbook(sheets,"Alliance-Students-Complete-All-Classes.xlsx");
+      toast(sorted.length+" student(s) exported, class-wise sheets included.");
+    }
+  }catch(e){toast("Could not create the Excel file. Check your internet and try again.")}
+}
+
 let searchTimer=null;
 document.addEventListener("input",e=>{
   if(e.target.id==="sq"||e.target.id==="fq"){
@@ -1100,6 +1347,7 @@ document.addEventListener("input",e=>{
   }
 });
 document.addEventListener("change",e=>{
+  if(e.target.id==="importFile"){handleImportFile(e.target.files[0]);e.target.value="";return}
   if(e.target.id==="sl"){S.showLeft=e.target.checked;render()}
   if(e.target.id==="fmonth"&&e.target.value){S.feeMonth=e.target.value;render()}
 });
@@ -1148,13 +1396,11 @@ document.addEventListener("click",async e=>{
       await setDoc(doc(db,"settings","main"),{feeDefaults:fd},{merge:true});
       S.feeDefaults=fd;render();toast("Fee defaults saved");
     }
-    else if(a==="csv"){
-      const h=["admNo","name","father","fatherCnic","class","section","phone","gender","address","admDate","status",
-        "monthlyFee","registrationFee","registrationPaid","admissionFee","admissionPaid",
-        "annualFee","annualPaid","stationeryFee","stationeryPaid"];
-      const rows=[h,...S.students.map(s=>h.map(k=>s[k]??""))].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
-      const l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["\ufeff"+rows],{type:"text/csv"}));l.download="students.csv";l.click();
-    }
+    else if(a==="import")$("#importFile")?.click();
+    else if(a==="confirmimport")await confirmImport();
+    else if(a==="exportday")await exportStudents("day");
+    else if(a==="exportmonth")await exportStudents("month");
+    else if(a==="exportcomplete")await exportStudents("complete");
   }catch(err){toast("Something went wrong. Check your internet and try again.")}
 });
 </script>
