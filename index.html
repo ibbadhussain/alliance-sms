@@ -424,7 +424,7 @@ background:linear-gradient(90deg,var(--ok),var(--gold));animation:toastBar 3.2s 
     <section class="login-form">
       <h2>Welcome back 👋</h2>
       <p>Sign in to the school management system</p>
-      <label for="em">Email</label><input id="em" type="email" required autocomplete="username" placeholder="Enter your email">
+      <label for="em">Username</label><input id="em" type="text" required autocomplete="username" placeholder="Enter your username">
       <label for="pw">Password</label><input id="pw" type="password" required autocomplete="current-password" placeholder="Enter your password">
       <div class="err" id="lerr"></div>
       <button class="btn" id="loginBtn" style="width:100%;margin-top:8px;padding:13px">Sign in →</button>
@@ -505,8 +505,12 @@ const dateLabel=d=>d?new Date(d+"T00:00:00").toLocaleDateString("en-GB",{day:"nu
 $("#lf").addEventListener("submit",async e=>{
   e.preventDefault();$("#lerr").textContent="";
   const btn=$("#loginBtn");btn.disabled=true;btn.textContent="Signing in… please wait";
-  try{await signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value)}
-  catch{$("#lerr").textContent="Wrong email or password. Check both and try again.";
+  const loginId=$("#em").value.trim().toLowerCase();
+  /* username login: the chosen username signs in with the school's official email behind the scenes */
+  const LOGIN_USERNAME="alliance school",OFFICIAL_EMAIL="allianceschoolbcc@gmail.com";
+  const email=loginId.includes("@")?loginId:((loginId===LOGIN_USERNAME||loginId==="allianceschool")?OFFICIAL_EMAIL:loginId+"@invalid.local");
+  try{await signInWithEmailAndPassword(auth,email,$("#pw").value)}
+  catch{$("#lerr").textContent="Wrong username or password. Check both and try again.";
     btn.disabled=false;btn.textContent="Sign in →"}
 });
 
