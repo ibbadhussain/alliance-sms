@@ -740,11 +740,11 @@ function vDash(){
     <button class="btn alt" data-a="nav" data-id="fees">Fees &amp; vouchers</button></div></section>
 
   <div class="kpis">
-    <div class="kpi"><div class="krow"><i class="ic">✅</i><span class="kchip">${attState.connected?(attState.marked?Math.round((attState.present+attState.late)/Math.max(1,attState.total)*100)+"% present":"Not marked yet"):"Not connected"}</span></div>
+    <div class="kpi"><div class="krow"><i class="ic">👨‍🎓</i><span class="kchip">${S.classes.length} classes</span></div>
+      <b data-count="${a.length}">${a.length}</b><span>Active students</span><small>${left} student(s) left school</small></div>
+    <div class="kpi r"><div class="krow"><i class="ic">✅</i><span class="kchip">${attState.connected?(attState.marked?Math.round((attState.present+attState.late)/Math.max(1,attState.total)*100)+"% present":"Not marked yet"):"Not connected"}</span></div>
       <b>${attState.connected&&attState.marked?attState.present+attState.late:"—"}</b><span>Present today</span>
       <small>${attState.connected?(attState.marked?`Absent ${attState.absent} · Late ${attState.late} · Leave ${attState.leave} · Total ${attState.total}`:"Attendance not marked yet today"):"Connect attendance in Settings"}</small></div>
-    <div class="kpi r"><div class="krow"><i class="ic">🆕</i><span class="kchip">${monthLabel(m)}</span></div>
-      <b data-count="${neu}">${neu}</b><span>New admissions</span><small>New students this month</small></div>
     <div class="kpi"><div class="krow"><i class="ic">💰</i><span class="kchip">${S.feesLoaded?pct+"% collected":"…"}</span></div>
       <b ${S.feesLoaded?`data-count="${collected}" data-rs="1"`:""}>${S.feesLoaded?rs(collected):"…"}</b><span>Fees collected</span>
       <small>${S.feesLoaded?"Total fees "+rs(billed):"Loading fees…"}</small></div>
