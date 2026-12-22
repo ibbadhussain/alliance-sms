@@ -493,7 +493,7 @@ const attApp=initializeApp({apiKey:"AIzaSyDFDvxxSU3eZZU-jskap1BV0m_AeethqXw",
   appId:"1:1054883396473:web:9f39195cf9923867128da8"},"attendance");
 const attAuth=getAuth(attApp),attDb=getFirestore(attApp);
 const attState={connected:false,total:0,present:0,late:0,leave:0,absent:0,marked:false,error:""};
-let attStudents=[],attRecords={},attUnsubs=[];
+let attStudents=[],attRecords={},attUnsubs=[],attDate="";
 const localToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function attRecount(){
   attState.total=attStudents.length;
@@ -535,7 +535,8 @@ function startAttListeners(){
   attUnsubs.push(onSnapshot(doc(attDb,"school","students"),
     snap=>{attStudents=(snap.exists()&&snap.data().list)||[];attRecount()},
     e=>{attState.error=e&&e.code||"read";attRecount()}));
-  attUnsubs.push(onSnapshot(doc(attDb,"att",localToday()),
+  attDate=localToday();
+  attUnsubs.push(onSnapshot(doc(attDb,"att",attDate),
     snap=>{attRecords=(snap.exists()&&snap.data().r)||{};attState.error="";attRecount()},
     e=>{attState.error=e&&e.code||"read";attRecount()}));
 }
