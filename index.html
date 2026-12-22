@@ -498,12 +498,21 @@ const localToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.get
 function attRecount(){
   attState.total=attStudents.length;
   attState.present=attState.late=attState.leave=0;
+  const seen=new Set();
   for(const st of attStudents){
+    seen.add(st.id);
     const r=attRecords[st.id];
     if(r&&r.s==="P")attState.present++;
     else if(r&&r.s==="L")attState.late++;
     else if(r&&r.s==="V")attState.leave++;
   }
+  for(const[id,r]of Object.entries(attRecords)){
+    if(seen.has(id)||!r)continue;
+    if(r.s==="P")attState.present++;
+    else if(r.s==="L")attState.late++;
+    else if(r.s==="V")attState.leave++;
+  }
+  if(!attState.total)attState.total=attState.present+attState.late+attState.leave;
   attState.marked=Object.keys(attRecords).length>0;
   attState.absent=Math.max(0,attState.total-attState.present-attState.late-attState.leave);
   paintAttChip();
@@ -513,6 +522,8 @@ function attRecount(){
 function paintAttChip(){
   const el=document.getElementById("attChip");if(!el)return;
   if(!attState.connected){el.textContent="✅ Attendance: not connected";el.classList.add("warn");return}
+  if(attState.error){el.textContent="⚠ Attendance: permission problem";el.classList.add("warn");
+    el.title="Attendance data could not be read ("+attState.error+"). Check Firestore rules in the alliance-attendance project.";return}
   el.classList.remove("warn");
   el.textContent=attState.marked
     ?`✅ Present ${attState.present+attState.late} · ❌ Absent ${attState.absent}`
@@ -523,10 +534,10 @@ function startAttListeners(){
   attUnsubs.forEach(u=>u());attUnsubs=[];
   attUnsubs.push(onSnapshot(doc(attDb,"school","students"),
     snap=>{attStudents=(snap.exists()&&snap.data().list)||[];attRecount()},
-    ()=>{attState.error="read";paintAttChip()}));
+    e=>{attState.error=e&&e.code||"read";attRecount()}));
   attUnsubs.push(onSnapshot(doc(attDb,"att",localToday()),
-    snap=>{attRecords=(snap.exists()&&snap.data().r)||{};attRecount()},
-    ()=>{attState.error="read";paintAttChip()}));
+    snap=>{attRecords=(snap.exists()&&snap.data().r)||{};attState.error="";attRecount()},
+    e=>{attState.error=e&&e.code||"read";attRecount()}));
 }
 onAuthStateChanged(attAuth,u=>{
   attState.connected=!!u;
@@ -938,7 +949,8 @@ function vSettings(){
   <div class="card"><h3>✅ Attendance connection</h3>
     <p style="color:var(--mu);font-size:13px;margin-top:0">Attendance is marked in the phone app as usual. Connect it here once on this computer and today's Present / Absent will appear on the dashboard automatically. The software only reads attendance; it never changes it.</p>
     ${attState.connected
-      ?`<p><span class="tag">Connected</span> <span style="color:var(--mu);font-size:13px">Today: Present ${attState.present+attState.late} · Absent ${attState.absent} · Total ${attState.total}</span></p>
+      ?`${attState.error?`<p style="color:var(--red);font-size:13px"><b>Connected, but attendance data could not be read (${esc(attState.error)}).</b> The attendance Firebase rules are not allowing this user to read. Send a screenshot of the Firestore Rules tab of the alliance-attendance project.</p>`:""}
+        <p><span class="tag">Connected</span> <span style="color:var(--mu);font-size:13px">Today: Present ${attState.present+attState.late} · Absent ${attState.absent} · Total ${attState.total}</span></p>
         <button class="btn alt" data-a="attdisconnect">Disconnect attendance</button>`
       :`<label>Attendance app username</label><input id="attUser" autocomplete="username" placeholder="Same username as the attendance app">
         <label>Attendance app password</label><input id="attPass" type="password" autocomplete="current-password" placeholder="Same password as the attendance app">
