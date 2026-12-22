@@ -8,6 +8,11 @@
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <link rel="icon" href="logo.png">
+<meta name="theme-color" content="#10295a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Alliance SMS">
+<link rel="apple-touch-icon" href="logo.png">
 <style>
 /* Theme 1: Navy Crimson Premium — FINAL, selected by Ibbad 2026-12-17 (matches school logo colours) */
 :root{--navy:#10295a;--navy2:#1d407c;--deep:#0b1e42;--red:#c81e3a;--red2:#a81530;--gold:#f2b544;
@@ -164,6 +169,10 @@ linear-gradient(120deg,var(--deep),var(--navy2))}
 .welcome .qa{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
 .welcome .btn.alt{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.45);box-shadow:none}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.kpis.three{grid-template-columns:repeat(3,1fr)}
+.att-chip{background:#e7f4ec;border-color:#bfe3cf;color:#14713f}
+.att-chip.warn{background:#fff4d6;border-color:#ecd58f;color:#8a5d00}
+@media(max-width:760px){.att-chip{display:inline-block}}
 .kpi{background:#fff;border:1px solid rgba(221,227,239,.75);border-radius:20px;padding:18px;box-shadow:var(--shadow-sm);
 position:relative;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
 .kpi::after{content:"";position:absolute;right:-26px;top:-26px;width:84px;height:84px;border-radius:50%;background:rgba(29,64,124,.06)}
@@ -461,7 +470,7 @@ background:linear-gradient(90deg,var(--ok),var(--gold));animation:toastBar 3.2s 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,writeBatch} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,writeBatch,onSnapshot} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
 const firebaseConfig={
   apiKey:"AIzaSyCKyOWYk1vG58FNs7sKC9UKG4PzCnEAFes",
@@ -472,6 +481,58 @@ const firebaseConfig={
   appId:"1:872255970434:web:9f0605c0e312f5fc66689b"
 };
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+
+
+/* ---- Attendance connection (read-only) ----
+   Attendance is marked in the separate phone app (Firebase project alliance-attendance).
+   The SMS only reads today's counts. It signs in to that project once from Settings
+   with the attendance app's own username/password; the password is never stored by
+   this code, Firebase keeps the session on this computer. Nothing is written back. */
+const attApp=initializeApp({apiKey:"AIzaSyDFDvxxSU3eZZU-jskap1BV0m_AeethqXw",
+  authDomain:"alliance-attendance.firebaseapp.com",projectId:"alliance-attendance",
+  appId:"1:1054883396473:web:9f39195cf9923867128da8"},"attendance");
+const attAuth=getAuth(attApp),attDb=getFirestore(attApp);
+const attState={connected:false,total:0,present:0,late:0,leave:0,absent:0,marked:false,error:""};
+let attStudents=[],attRecords={},attUnsubs=[];
+const localToday=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function attRecount(){
+  attState.total=attStudents.length;
+  attState.present=attState.late=attState.leave=0;
+  for(const st of attStudents){
+    const r=attRecords[st.id];
+    if(r&&r.s==="P")attState.present++;
+    else if(r&&r.s==="L")attState.late++;
+    else if(r&&r.s==="V")attState.leave++;
+  }
+  attState.marked=Object.keys(attRecords).length>0;
+  attState.absent=Math.max(0,attState.total-attState.present-attState.late-attState.leave);
+  paintAttChip();
+  if(S.view==="dash"&&!$("#modal").innerHTML)render();
+  else if(S.view==="settings"&&!$("#modal").innerHTML&&!document.activeElement?.id?.startsWith("att"))render();
+}
+function paintAttChip(){
+  const el=document.getElementById("attChip");if(!el)return;
+  if(!attState.connected){el.textContent="✅ Attendance: not connected";el.classList.add("warn");return}
+  el.classList.remove("warn");
+  el.textContent=attState.marked
+    ?`✅ Present ${attState.present+attState.late} · ❌ Absent ${attState.absent}`
+    :"✅ Attendance not marked yet";
+  el.title=`Total ${attState.total} · Present ${attState.present} · Late ${attState.late} · Leave ${attState.leave} · Absent ${attState.absent}`;
+}
+function startAttListeners(){
+  attUnsubs.forEach(u=>u());attUnsubs=[];
+  attUnsubs.push(onSnapshot(doc(attDb,"school","students"),
+    snap=>{attStudents=(snap.exists()&&snap.data().list)||[];attRecount()},
+    ()=>{attState.error="read";paintAttChip()}));
+  attUnsubs.push(onSnapshot(doc(attDb,"att",localToday()),
+    snap=>{attRecords=(snap.exists()&&snap.data().r)||{};attRecount()},
+    ()=>{attState.error="read";paintAttChip()}));
+}
+onAuthStateChanged(attAuth,u=>{
+  attState.connected=!!u;
+  if(u)startAttListeners();
+  else{attUnsubs.forEach(x=>x());attUnsubs=[];attStudents=[];attRecords={};attRecount()}
+});
 
 const DEF_CLASSES=["Play Group","Nursery","Prep","Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8","Class 9","Class 10 (Matric)"];
 const PRE_CLASSES=["Play Group","Nursery","Prep"]; /* stationery charges only for these */
@@ -542,6 +603,16 @@ async function loadFees(){
 }
 
 const order=c=>{const i=S.classes.indexOf(c);return i<0?99:i};
+/* highest Student ID in use (e.g. AGS-032), shown in Students so the next ID is easy to see */
+function lastStudentId(){
+  let best=null,bestNum=-1;
+  for(const st of S.students){
+    const id=String(st.admNo||"").trim();if(!id)continue;
+    const m=id.match(/(\d+)\s*$/);const n=m?Number(m[1]):-1;
+    if(n>bestNum||(n===bestNum&&best===null)){bestNum=n;best=id}
+  }
+  return best;
+}
 const active=()=>S.students.filter(s=>s.status!=="left");
 
 /* ---- fee helpers ---- */
@@ -639,6 +710,7 @@ function render(){
   $("#topbar").innerHTML=`<div><h1>${t}</h1><p>${sub}</p></div>
     <div class="top-actions"><span class="date-chip">📅 ${todayLabel}</span>
     <span class="date-chip clock-chip" id="clockChip">🕐 --:--:--</span>
+    <span class="date-chip att-chip" id="attChip">✅ Attendance: …</span>
     <button class="btn alt" data-a="nav" data-id="fees">💰 Fees</button>
     <button class="btn" data-a="add">+ New admission</button></div>`;
   startClock();
@@ -646,6 +718,7 @@ function render(){
   const mainEl=$("#main");
   mainEl.classList.toggle("view-anim",changed);lastView=S.view;
   mainEl.innerHTML=({dash:vDash,students:vStudents,fees:vFees,settings:vSettings})[S.view]();
+  paintAttChip();
   if(changed)animateCounters(mainEl);
 }
 
@@ -667,8 +740,9 @@ function vDash(){
     <button class="btn alt" data-a="nav" data-id="fees">Fees &amp; vouchers</button></div></section>
 
   <div class="kpis">
-    <div class="kpi"><div class="krow"><i class="ic">👨‍🎓</i><span class="kchip">${S.classes.length} classes</span></div>
-      <b data-count="${a.length}">${a.length}</b><span>Active students</span><small>${left} student(s) left school</small></div>
+    <div class="kpi"><div class="krow"><i class="ic">✅</i><span class="kchip">${attState.connected?(attState.marked?Math.round((attState.present+attState.late)/Math.max(1,attState.total)*100)+"% present":"Not marked yet"):"Not connected"}</span></div>
+      <b>${attState.connected&&attState.marked?attState.present+attState.late:"—"}</b><span>Present today</span>
+      <small>${attState.connected?(attState.marked?`Absent ${attState.absent} · Late ${attState.late} · Leave ${attState.leave} · Total ${attState.total}`:"Attendance not marked yet today"):"Connect attendance in Settings"}</small></div>
     <div class="kpi r"><div class="krow"><i class="ic">🆕</i><span class="kchip">${monthLabel(m)}</span></div>
       <b data-count="${neu}">${neu}</b><span>New admissions</span><small>New students this month</small></div>
     <div class="kpi"><div class="krow"><i class="ic">💰</i><span class="kchip">${S.feesLoaded?pct+"% collected":"…"}</span></div>
@@ -721,7 +795,14 @@ function vStudents(){
   const sibCounts=new Map();
   for(const x of S.students){const c=cnicDigits(x.fatherCnic);
     if(c.length===13)sibCounts.set(c,(sibCounts.get(c)||0)+1);}
-  return `<div class="toolbar">
+  const actAll=active(),leftAll=S.students.length-actAll.length,lastId=lastStudentId();
+  return `<div class="kpis" style="grid-template-columns:repeat(2,1fr)">
+    <div class="kpi"><div class="krow"><i class="ic">👨‍🎓</i><span class="kchip">${S.classes.length} classes</span></div>
+      <b data-count="${actAll.length}">${actAll.length}</b><span>Active students</span><small>${leftAll} student(s) left school</small></div>
+    <div class="kpi r"><div class="krow"><i class="ic">🪪</i><span class="kchip">Student ID</span></div>
+      <b>${lastId?esc(lastId):"—"}</b><span>Last Student ID</span><small>${lastId?"Highest Student ID added so far":"No Student ID added yet"}</small></div>
+  </div>
+  <div class="toolbar">
     <div class="toolbar-row">
       <div class="search-wrap"><span>🔎</span><input id="sq" placeholder="Search by name, father, CNIC, student ID or phone" value="${esc(S.q)}"></div>
       <label style="margin:0;display:flex;gap:7px;align-items:center;font-weight:600"><input type="checkbox" id="sl" ${S.showLeft?"checked":""} style="width:auto"> Show left students</label>
@@ -853,11 +934,19 @@ function vSettings(){
     <label>Sections (comma separated, leave empty if none)</label>
     <input id="ss" value="${esc(S.sections.join(", "))}" placeholder="A, B">
     <p style="color:var(--mu);font-size:13px">Renaming a class here does not rename it for students already admitted. Add new classes at the end of the list.</p>
-    <button class="btn" data-a="saveset">Save settings</button></div></div>`;
+    <button class="btn" data-a="saveset">Save settings</button></div>
+  <div class="card"><h3>✅ Attendance connection</h3>
+    <p style="color:var(--mu);font-size:13px;margin-top:0">Attendance is marked in the phone app as usual. Connect it here once on this computer and today's Present / Absent will appear on the dashboard automatically. The software only reads attendance; it never changes it.</p>
+    ${attState.connected
+      ?`<p><span class="tag">Connected</span> <span style="color:var(--mu);font-size:13px">Today: Present ${attState.present+attState.late} · Absent ${attState.absent} · Total ${attState.total}</span></p>
+        <button class="btn alt" data-a="attdisconnect">Disconnect attendance</button>`
+      :`<label>Attendance app username</label><input id="attUser" autocomplete="username" placeholder="Same username as the attendance app">
+        <label>Attendance app password</label><input id="attPass" type="password" autocomplete="current-password" placeholder="Same password as the attendance app">
+        <button class="btn" data-a="attconnect" style="margin-top:14px">Connect attendance</button>`}
+  </div></div>`;
 }
 
 function form(s={}){
-  const nums=S.students.map(x=>parseInt(x.admNo)).filter(n=>!isNaN(n)),next=(nums.length?Math.max(...nums):0)+1;
   const opt=(arr,v)=>arr.map(c=>`<option ${c===v?"selected":""}>${esc(c)}</option>`).join("");
   const f=feeOf(s);
   const chargeRow=([key,label,amtF,paidF])=>`
@@ -870,7 +959,7 @@ function form(s={}){
    </div>`;
   $("#modal").innerHTML=`<div class="modal"><form id="sf"><h2 style="margin-bottom:6px">${s.id?"Edit student":s._sibling?"New admission — sibling":"New admission"}</h2>
   <div class="g2">
-   <div><label>Student ID</label><input name="admNo" required value="${esc(s.admNo||next)}"></div>
+   <div><label>Student ID</label><input name="admNo" required placeholder="e.g. AGS-033" value="${esc(s.admNo||"")}"></div>
    <div><label>Admission date</label><input type="date" name="admDate" required value="${esc(s.admDate||today())}"></div>
    <div><label>Student name</label><input name="name" required value="${esc(s.name)}"></div>
    <div><label>Father / guardian name</label><input name="father" required value="${esc(s.father)}"></div>
@@ -1447,6 +1536,16 @@ document.addEventListener("click",async e=>{
       await setDoc(doc(db,"settings","main"),{feeDefaults:fd},{merge:true});
       S.feeDefaults=fd;render();toast("Fee defaults saved");
     }
+    else if(a==="attconnect"){
+      const un=$("#attUser").value.trim().toLowerCase(),pw=$("#attPass").value;
+      if(!un||!pw){toast("Please enter the attendance app username and password.");return}
+      b.disabled=true;b.textContent="Connecting…";
+      try{await signInWithEmailAndPassword(attAuth,un.includes("@")?un:un+"@example.com",pw);
+        toast("Attendance connected. Today's Present / Absent will show on the dashboard.");}
+      catch(e){b.disabled=false;b.textContent="Connect attendance";
+        toast("Could not connect. Check the attendance username and password and try again.")}
+    }
+    else if(a==="attdisconnect"){await signOut(attAuth);render();toast("Attendance disconnected from this computer.")}
     else if(a==="import")$("#importFile")?.click();
     else if(a==="confirmimport")await confirmImport();
     else if(a==="exportday")await exportStudents("day");
